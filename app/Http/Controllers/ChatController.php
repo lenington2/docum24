@@ -591,6 +591,7 @@ FORMATO RISPOSTA:
         $activeContext = [
             'project_id'   => $request->input('active_project_id'),
             'project_name' => $request->input('active_project_name'),
+            'voice_mode'   => $request->boolean('voice_mode', false),
         ];
 
         $orchestrator = new \App\Chat\ChatOrchestrator();

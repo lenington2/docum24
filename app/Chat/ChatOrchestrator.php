@@ -269,6 +269,10 @@ CONTESTO:
             $prompt .= "\n\nCONTESTO ATTIVO: L'utente sta visualizzando il progetto '{$activeContext['project_name']}' (ID:{$activeContext['project_id']}). Quando chiede di creare categorie o tipologie senza specificare il progetto, usa QUESTO progetto.";
         }
 
+        if (!empty($activeContext['voice_mode'])) {
+            $prompt .= "\n\nMODALITA VOCALE ATTIVA: L'utente sta parlando a voce. Le tue risposte verranno lette ad alta voce. REGOLE VOCALI:\n- Rispondi in massimo 2-3 frasi brevi e dirette\n- Non usare markdown, grassetto, elenchi puntati o formattazione\n- Non usare emoji\n- Parla in modo naturale e colloquiale\n- Dopo un'azione, conferma con una sola frase\n- Se devi elencare cose, dille come in una conversazione (esempio: 'Ho trovato tre documenti: il contratto, la fattura e la polizza')";
+        }
+
         if ($esNuevo && !$user->business_type) {
             $prompt .= "\n\nL'utente è nuovo. Dai il benvenuto e chiedi il tipo di attività/business.";
         }
