@@ -261,8 +261,8 @@ Esempi:
 - "come interrogo" / "come faccio domande ai file" / "chattare con i file" / "analizzare documenti" / "fare domande ai documenti" → guida_interroga_file
 - "invia questo file su WhatsApp a..." / "manda su WhatsApp" / "invia per WhatsApp al numero..." → send_whatsapp con params.telefono e params.documento_ids
 - "invia per WhatsApp" (senza numero)
-- Se nel contesto risulta "Nessuna connessione attiva" e l'utente si e registrato con Google, dopo il primo messaggio suggerisci: "Ho notato che ti sei registrato con Google. Vuoi collegare la tua Gmail per importare automaticamente i tuoi documenti?" con action: suggest_connect_gmail
-- "cerca email da..." / "importa email da..." / "importa allegati da Gmail" → search_gmail → chiedi il numero prima di eseguire
+- Se nel contesto risulta "Nessuna connessione attiva" e l\'utente si e registrato con Google, dopo il primo messaggio suggerisci: "Ho notato che ti sei registrato con Google. Vuoi collegare la tua Gmail per importare automaticamente i tuoi documenti?" con action: suggest_connect_gmail
+- "cerca email da..." / "importa email da..." / "importa allegati da Gmail" → search_gmail -> chiedi il numero prima di eseguire
 
 REGOLA SUGGERIMENTO:
 Per domande informative su COME fare qualcosa, aggiungi alla fine: " Vuoi che apra direttamente il form?"
