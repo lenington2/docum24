@@ -17,6 +17,7 @@ use App\Http\Controllers\SupportChatController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\ClaudeController;
 use App\Http\Controllers\WhatsAppController;
+use App\Http\Controllers\ConnectionController;
 
 // ─── Auth (público) ────────────────────────────
 Route::post('/login', [AuthController::class, 'login']);
@@ -24,6 +25,7 @@ Route::post('/login', [AuthController::class, 'login']);
 // ─── Social Auth (público) ─────────────────────
 Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Api\SocialAuthController::class, 'redirect']);
 Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Api\SocialAuthController::class, 'callback']);
+Route::get('/connections/gmail/callback', [ConnectionController::class, 'callbackGmail']);
 Route::post('/auth/{provider}/token', [\App\Http\Controllers\Api\SocialAuthController::class, 'tokenLogin']);
 
 
@@ -131,5 +133,15 @@ Route::middleware('auth:sanctum')->group(function () {
     // WhatsApp
     Route::post('/whatsapp/send-document', [WhatsAppController::class, 'sendDocument']);
     Route::post('/whatsapp/send-message', [WhatsAppController::class, 'sendMessage']);
+
+
+    // Connections & Import Rules
+    Route::get('/connections', [ConnectionController::class, 'index']);
+    Route::delete('/connections/{provider}', [ConnectionController::class, 'disconnect']);
+    Route::get('/connections/gmail/connect', [ConnectionController::class, 'connectGmail']);
+    Route::get('/import-rules', [ConnectionController::class, 'rules']);
+    Route::post('/import-rules', [ConnectionController::class, 'createRule']);
+    Route::post('/import-rules/{rule}/toggle', [ConnectionController::class, 'toggleRule']);
+    Route::delete('/import-rules/{rule}', [ConnectionController::class, 'deleteRule']);
 
 });

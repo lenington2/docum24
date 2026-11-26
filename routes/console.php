@@ -15,3 +15,5 @@ Schedule::call(function () {
         ->where('created_at', '<', now()->subHours(24))
         ->delete();
 })->daily();
+
+Schedule::job(new \App\Jobs\ProcessImportRules)->dailyAt('06:00');

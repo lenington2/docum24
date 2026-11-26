@@ -74,4 +74,10 @@ return [
         'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
     ],
 
+    'google_gmail' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_GMAIL_REDIRECT_URL', '/api/connections/gmail/callback'),
+    ],
+
 ];
