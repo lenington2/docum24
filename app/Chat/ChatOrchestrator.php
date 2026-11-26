@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Proyecto;
 use App\Models\Documento;
+use App\Models\UserConnection;
+use App\Models\ImportRule;
 use App\Models\Conversacion;
 
 /**
@@ -318,6 +320,19 @@ CONTESTO:
             foreach ($ultimos as $doc) {
                 $ctx .= "- {$doc->nombre} → {$doc->proyecto?->nombre} ({$doc->created_at->format('d/m/Y')})\n";
             }
+        }
+
+
+        // Conexiones activas
+        $connections = UserConnection::where('user_id', $user->id)->where('active', true)->pluck('provider')->toArray();
+        if (empty($connections)) {
+            $ctx .= "\nCONNESSIONI: Nessuna.";
+            if ($user->google_id || $user->provider === 'google') {
+                $ctx .= " Registrato con Google ({$user->email}) — puo collegare Gmail.";
+            }
+            $ctx .= "\n";
+        } else {
+            $ctx .= "\nCONNESSIONI: " . implode(', ', $connections) . "\n";
         }
 
         return $ctx;

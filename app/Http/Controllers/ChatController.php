@@ -190,6 +190,24 @@ class ChatController extends Controller
             }
         }
 
+
+        // === Conexiones del usuario ===
+        $connections = UserConnection::where('user_id', $user->id)->where('active', true)->pluck('provider')->toArray();
+        $ctx .= "\n=== CONNESSIONI ATTIVE ===\n";
+        if (empty($connections)) {
+            $ctx .= "Nessuna connessione attiva.\n";
+            if ($user->google_id || $user->provider === 'google') {
+                $ctx .= "L'utente si e registrato con Google ({$user->email}) — suggerisci di collegare Gmail per importare allegati automaticamente.\n";
+            }
+        } else {
+            $ctx .= "Servizi collegati: " . implode(', ', $connections) . "\n";
+        }
+
+        $activeRules = \App\Models\ImportRule::where('user_id', $user->id)->where('active', true)->count();
+        if ($activeRules > 0) {
+            $ctx .= "Regole di importazione automatica attive: {$activeRules}\n";
+        }
+
         return $ctx;
     }
 
@@ -242,7 +260,9 @@ Esempi:
 - "come carico" / "come si caricano" / "come faccio upload" / "caricare file" / "come carico i file" → guida_carica_file
 - "come interrogo" / "come faccio domande ai file" / "chattare con i file" / "analizzare documenti" / "fare domande ai documenti" → guida_interroga_file
 - "invia questo file su WhatsApp a..." / "manda su WhatsApp" / "invia per WhatsApp al numero..." → send_whatsapp con params.telefono e params.documento_ids
-- "invia per WhatsApp" (senza numero) → chiedi il numero prima di eseguire
+- "invia per WhatsApp" (senza numero)
+- Se nel contesto risulta "Nessuna connessione attiva" e l'utente si e registrato con Google, dopo il primo messaggio suggerisci: "Ho notato che ti sei registrato con Google. Vuoi collegare la tua Gmail per importare automaticamente i tuoi documenti?" con action: suggest_connect_gmail
+- "cerca email da..." / "importa email da..." / "importa allegati da Gmail" → search_gmail → chiedi il numero prima di eseguire
 
 REGOLA SUGGERIMENTO:
 Per domande informative su COME fare qualcosa, aggiungi alla fine: " Vuoi che apra direttamente il form?"
@@ -270,6 +290,8 @@ AZIONI DISPONIBILI:
 - guida_carica_file
 - guida_interroga_file
 - send_whatsapp
+- search_gmail (cerca email, importa allegati, crea regole automatiche)
+- suggest_connect_gmail (suggerisci all'utente di collegare Gmail)
 
 FORMATO RISPOSTA — SOLO JSON:
 {
