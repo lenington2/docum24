@@ -25,6 +25,7 @@ Route::post('/login', [AuthController::class, 'login']);
 // ─── Social Auth (público) ─────────────────────
 Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Api\SocialAuthController::class, 'redirect']);
 Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Api\SocialAuthController::class, 'callback']);
+Route::get('/connections/drive/callback', [ConnectionController::class, 'callbackDrive']);
 Route::get('/connections/gmail/callback', [ConnectionController::class, 'callbackGmail']);
 Route::post('/auth/{provider}/token', [\App\Http\Controllers\Api\SocialAuthController::class, 'tokenLogin']);
 
@@ -138,6 +139,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Connections & Import Rules
     Route::get('/connections', [ConnectionController::class, 'index']);
     Route::delete('/connections/{provider}', [ConnectionController::class, 'disconnect']);
+    Route::get('/connections/drive/connect', [ConnectionController::class, 'connectDrive']);
     Route::get('/connections/gmail/connect', [ConnectionController::class, 'connectGmail']);
     Route::get('/import-rules', [ConnectionController::class, 'rules']);
     Route::post('/import-rules', [ConnectionController::class, 'createRule']);

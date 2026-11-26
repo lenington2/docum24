@@ -97,6 +97,72 @@ class ConnectionController extends Controller
         }
     }
 
+
+    /**
+     * Iniciar OAuth para conectar Google Drive
+     */
+    public function connectDrive()
+    {
+        return Socialite::driver('google')
+            ->stateless()
+            ->redirectUrl(config('services.google_drive.redirect'))
+            ->scopes([
+                'https://www.googleapis.com/auth/drive.readonly',
+            ])
+            ->with([
+                'access_type' => 'offline',
+                'prompt' => 'consent',
+                'state' => 'drive_connect',
+            ])
+            ->redirect();
+    }
+
+    /**
+     * Callback OAuth para Drive
+     */
+    public function callbackDrive(Request $request)
+    {
+        try {
+            $socialUser = Socialite::driver('google')
+                ->stateless()
+                ->redirectUrl(config('services.google_drive.redirect'))
+                ->user();
+
+            $user = Auth::user();
+            if (!$user) {
+                $token = $request->cookie('auth_token') ?? session('auth_token');
+                if ($token) {
+                    $user = \Laravel\Sanctum\PersonalAccessToken::findToken($token)?->tokenable;
+                }
+            }
+
+            if (!$user) {
+                return redirect(config('app.frontend_url', 'https://app.docum24.com')
+                    . '/settings?error=not_authenticated');
+            }
+
+            UserConnection::updateOrCreate(
+                ['user_id' => $user->id, 'provider' => 'drive'],
+                [
+                    'access_token' => $socialUser->token,
+                    'refresh_token' => $socialUser->refreshToken,
+                    'token_expires_at' => now()->addSeconds($socialUser->expiresIn ?? 3600),
+                    'email' => $socialUser->getEmail(),
+                    'scopes' => ['drive.readonly'],
+                    'active' => true,
+                ]
+            );
+
+            $frontendUrl = config('app.frontend_url', 'https://app.docum24.com');
+            return redirect("{$frontendUrl}/settings?connected=drive");
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Drive connect failed', ['error' => $e->getMessage()]);
+            return redirect(config('app.frontend_url', 'https://app.docum24.com')
+                . '/settings?error=drive_connect_failed');
+        }
+    }
+
     /**
      * Desconectar un servicio
      */
