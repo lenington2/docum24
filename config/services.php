@@ -86,4 +86,8 @@ return [
         'redirect' => env('GOOGLE_DRIVE_REDIRECT_URL', '/api/connections/drive/callback'),
     ],
 
+    'groq' => [
+        'key' => env('GROQ_API_KEY'),
+    ],
+
 ];

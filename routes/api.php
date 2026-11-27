@@ -17,6 +17,7 @@ use App\Http\Controllers\SupportChatController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\ClaudeController;
 use App\Http\Controllers\WhatsAppController;
+use App\Http\Controllers\TranscriptionController;
 use App\Http\Controllers\ConnectionController;
 
 // ─── Auth (público) ────────────────────────────
@@ -130,6 +131,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/teams/{team}/members/{member}', [TeamController::class, 'removeMember']);
     Route::post('/teams/{team}/projects', [TeamController::class, 'assignProject']);
     Route::post('/teams/{team}/switch', [TeamController::class, 'switchTeam']);
+
+    // Transcription (Whisper)
+    Route::post('/transcribe', [TranscriptionController::class, 'transcribe']);
 
     // WhatsApp
     Route::post('/whatsapp/send-document', [WhatsAppController::class, 'sendDocument']);
