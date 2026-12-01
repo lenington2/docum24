@@ -12,7 +12,7 @@ class SendWhatsApp implements ChatTool
     {
         return [
             'name' => 'send_whatsapp',
-            'description' => "Invia uno o più documenti tramite WhatsApp a un numero di telefono. Usa questo tool quando l'utente chiede di inviare, mandare o condividere un file/documento su WhatsApp. Richiede il numero di telefono del destinatario (con prefisso internazionale, es: +39 333 1234567) e l'ID o nome del documento.",
+            'description' => "Invia messaggi e/o documenti tramite WhatsApp. Usa questo tool quando l'utente chiede di inviare un messaggio, mandare o condividere qualcosa su WhatsApp. Puo inviare solo testo, solo documenti, o entrambi. Richiede il numero di telefono del destinatario (con prefisso internazionale, es: +39 333 1234567) e l'ID o nome del documento.",
             'input_schema' => [
                 'type' => 'object',
                 'properties' => [
@@ -67,9 +67,27 @@ class SendWhatsApp implements ChatTool
             }
         }
 
+        // Se non ci sono documenti ma c'e un messaggio, invia solo il testo
+        if ($docs->isEmpty() && !empty($input['messaggio'])) {
+            $service = new WhatsAppService();
+            $result = $service->sendText($telefono, $input['messaggio']);
+
+            if (isset($result['error'])) {
+                return [
+                    'tool_result' => 'Errore invio WhatsApp: ' . ($result['error']['message'] ?? 'Errore sconosciuto'),
+                ];
+            }
+
+            return [
+                'tool_result' => "Messaggio inviato via WhatsApp al numero {$telefono}.",
+                'frontend_action' => 'whatsapp_sent',
+                'frontend_payload' => ['telefono' => $telefono, 'count' => 0, 'text' => true],
+            ];
+        }
+
         if ($docs->isEmpty()) {
             return [
-                'tool_result' => 'Nessun documento trovato da inviare. Specifica il nome o ID del file.',
+                'tool_result' => 'Nessun documento trovato da inviare. Specifica il nome del file o scrivi un messaggio da inviare.',
             ];
         }
 
