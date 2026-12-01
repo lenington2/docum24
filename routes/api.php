@@ -51,6 +51,11 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Proyectos
+    Route::get('/contacts', [\App\Http\Controllers\ContactController::class, 'index']);
+    Route::post('/contacts', [\App\Http\Controllers\ContactController::class, 'store']);
+    Route::put('/contacts/{contact}', [\App\Http\Controllers\ContactController::class, 'update']);
+    Route::delete('/contacts/{contact}', [\App\Http\Controllers\ContactController::class, 'destroy']);
+
     Route::post('/proyectos/{proyecto}/organize', [\App\Http\Controllers\OrganizeController::class, 'organize']);
 
     Route::get('/dashboard/stats', [\App\Http\Controllers\DashboardController::class, 'stats']);

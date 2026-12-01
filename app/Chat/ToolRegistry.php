@@ -30,6 +30,7 @@ class ToolRegistry
         Tools\NavigateUI::class,
         Tools\SendWhatsApp::class,
         Tools\OrganizeFiles::class,
+        Tools\ManageContacts::class,
         Tools\SearchGmail::class,
         Tools\SearchDrive::class,
     ];

@@ -5,6 +5,7 @@ namespace App\Chat\Tools;
 use App\Chat\ChatTool;
 use App\Models\Documento;
 use App\Services\WhatsAppService;
+use App\Models\Contact;
 
 class SendWhatsApp implements ChatTool
 {
@@ -12,13 +13,17 @@ class SendWhatsApp implements ChatTool
     {
         return [
             'name' => 'send_whatsapp',
-            'description' => "Invia messaggi e/o documenti tramite WhatsApp. Usa questo tool quando l'utente chiede di inviare un messaggio, mandare o condividere qualcosa su WhatsApp. Puo inviare solo testo, solo documenti, o entrambi. Richiede il numero di telefono del destinatario (con prefisso internazionale, es: +39 333 1234567) e l'ID o nome del documento.",
+            'description' => "Invia messaggi e/o documenti tramite WhatsApp. Usa questo tool quando l'utente chiede di inviare un messaggio o documento su WhatsApp. Puoi specificare il numero di telefono OPPURE il nome del contatto (es: 'Isabella', 'Marco Rossi') e il sistema cercherà il numero nella rubrica. Richiede il numero di telefono del destinatario (con prefisso internazionale, es: +39 333 1234567) e l'ID o nome del documento.",
             'input_schema' => [
                 'type' => 'object',
                 'properties' => [
                     'telefono' => [
                         'type' => 'string',
-                        'description' => 'Numero di telefono del destinatario con prefisso internazionale (es: +393331234567, +1555123456)',
+                        'description' => 'Numero di telefono del destinatario con prefisso internazionale (es: +393331234567). Opzionale se viene fornito destinatario.',
+                    ],
+                    'destinatario' => [
+                        'type' => 'string',
+                        'description' => 'Nome del contatto nella rubrica (es: Isabella, Marco Rossi). Il sistema cercherà automaticamente il numero.',
                     ],
                     'documento_ids' => [
                         'type' => 'array',
@@ -34,7 +39,7 @@ class SendWhatsApp implements ChatTool
                         'description' => 'Messaggio opzionale da accompagnare al documento',
                     ],
                 ],
-                'required' => ['telefono'],
+                'required' => [],
             ],
         ];
     }
@@ -42,10 +47,29 @@ class SendWhatsApp implements ChatTool
     public function execute(array $input, $user): array
     {
         $telefono = $input['telefono'] ?? '';
+        $destinatario = $input['destinatario'] ?? '';
+        $contactName = '';
+
+        // Se c'e un nome contatto, cercare nella rubrica
+        if (!empty($destinatario) && empty($telefono)) {
+            $contact = Contact::findByName($user->id, $destinatario);
+            if ($contact && $contact->telefono) {
+                $telefono = $contact->telefono;
+                $contactName = $contact->fullName();
+            } else if ($contact && !$contact->telefono) {
+                return [
+                    'tool_result' => "Ho trovato {$contact->fullName()} nella rubrica ma non ha un numero di telefono salvato. Aggiungi il numero al contatto.",
+                ];
+            } else {
+                return [
+                    'tool_result' => "Non ho trovato '{$destinatario}' nella rubrica. Vuoi che lo aggiunga? Dimmi nome e numero di telefono.",
+                ];
+            }
+        }
 
         if (empty($telefono)) {
             return [
-                'tool_result' => 'Serve il numero di telefono del destinatario con prefisso internazionale (es: +39 333 1234567).',
+                'tool_result' => 'Serve il numero di telefono o il nome del contatto.',
             ];
         }
 
