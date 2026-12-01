@@ -1118,7 +1118,7 @@
                     <span class="hero-mockup-dot" style="background:#28c840;"></span>
                     <span style="flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.4);font-family:monospace;">app.docum24.com</span>
                 </div>
-                <img class="hero-mockup-screen" src="https://app.docum24.com/images/screenshot-dashboard.png" alt="Docum24 Dashboard"
+                <img class="hero-mockup-screen" src="{{ asset('images/screenshot-dashboard.png') }}" alt="Docum24 Dashboard"
                      onerror="this.style.height='280px';this.style.background='linear-gradient(135deg,#1a1a2e,#0f3460)';this.alt='';"
                      loading="lazy">
             </div>
@@ -1489,11 +1489,11 @@
         fetch('/api/user-count')
             .then(r => r.json())
             .then(data => {
-                const el = document.getElementById('user-counter');
+                const el = document.getElementById('hero-doc-counter');
                 animateCounter(el, data.count);
             })
             .catch(() => {
-                document.getElementById('user-counter').textContent = '—';
+                document.getElementById('hero-doc-counter')?.textContent = '—';
             });
     </script>
     @include('partials.modal-styles')
