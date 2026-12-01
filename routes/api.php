@@ -45,6 +45,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Proyectos
+    Route::get('/dashboard/stats', [\App\Http\Controllers\DashboardController::class, 'stats']);
+
     Route::get('/proyectos', [ProyectoController::class, 'index']);
     Route::post('/proyectos', [ProyectoController::class, 'store']);
     Route::put('/proyectos/{proyecto}', [ProyectoController::class, 'update']);
