@@ -51,6 +51,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Proyectos
+    Route::post('/proyectos/{proyecto}/organize', [\App\Http\Controllers\OrganizeController::class, 'organize']);
+
     Route::get('/dashboard/stats', [\App\Http\Controllers\DashboardController::class, 'stats']);
 
     Route::get('/proyectos', [ProyectoController::class, 'index']);

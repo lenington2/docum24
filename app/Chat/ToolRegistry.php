@@ -29,6 +29,7 @@ class ToolRegistry
         Tools\ToggleSetting::class,
         Tools\NavigateUI::class,
         Tools\SendWhatsApp::class,
+        Tools\OrganizeFiles::class,
         Tools\SearchGmail::class,
         Tools\SearchDrive::class,
     ];
