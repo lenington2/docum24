@@ -266,7 +266,7 @@ CONTESTO:
 
         // Aggiungere contesto attivo (progetto aperto nel frontend)
         if (!empty($activeContext['project_id'])) {
-            $prompt .= "\n\nCONTESTO ATTIVO: L'utente sta visualizzando il progetto '{$activeContext['project_name']}' (ID:{$activeContext['project_id']}). Quando chiede di creare categorie o tipologie senza specificare il progetto, usa QUESTO progetto.";
+            $prompt .= "\n\nCONTESTO ATTIVO: L'utente sta visualizzando il progetto '{$activeContext['project_name']}' (ID:{$activeContext['project_id']}). Quando chiede di creare categorie, tipologie, o ORGANIZZARE/RIORDINARE file senza specificare il progetto, usa QUESTO progetto. Se chiede di organizzare i file di 'Senza Categoria', USA SEMPRE il tool organize_files con proyecto_id=" . $activeContext['project_id'] . ".";
         }
 
         if (!empty($activeContext['voice_mode'])) {
