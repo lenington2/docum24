@@ -68,10 +68,18 @@ return [
     ],
 
     'whatsapp' => [
+        'provider' => env('WHATSAPP_PROVIDER', 'twilio'), // 'twilio' o 'meta'
         'phone_id' => env('WHATSAPP_PHONE_ID'),
         'account_id' => env('WHATSAPP_ACCOUNT_ID'),
         'token' => env('WHATSAPP_TOKEN'),
         'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+    ],
+
+    'twilio' => [
+        'sid' => env('TWILIO_SID'),
+        'token' => env('TWILIO_TOKEN'),
+        'whatsapp_from' => env('TWILIO_WHATSAPP_FROM', 'whatsapp:+14155238886'),
+        'sms_from' => env('TWILIO_SMS_FROM'),
     ],
 
     'google_gmail' => [
