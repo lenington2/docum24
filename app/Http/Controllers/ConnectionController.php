@@ -20,7 +20,9 @@ class ConnectionController extends Controller
 
     public function connectContacts()
     {
-        return \Laravel\Socialite\Facades\Socialite::driver('google')
+        $state = encrypt(Auth::id() . '|contacts_connect');
+
+        $url = \Laravel\Socialite\Facades\Socialite::driver('google')
             ->stateless()
             ->redirectUrl(config('services.google_contacts.redirect'))
             ->scopes([
@@ -29,9 +31,12 @@ class ConnectionController extends Controller
             ->with([
                 'access_type' => 'offline',
                 'prompt' => 'consent',
-                'state' => 'contacts_connect',
+                'state' => $state,
             ])
-            ->redirect();
+            ->redirect()
+            ->getTargetUrl();
+
+        return response()->json(['url' => $url]);
     }
 
     public function callbackContacts(Request $request)
@@ -42,16 +47,10 @@ class ConnectionController extends Controller
                 ->redirectUrl(config('services.google_contacts.redirect'))
                 ->user();
 
-            $user = \Illuminate\Support\Facades\Auth::user();
-            if (!$user) {
-                $token = $request->cookie('auth_token') ?? session('auth_token');
-                if ($token) {
-                    $user = \Laravel\Sanctum\PersonalAccessToken::findToken($token)?->tokenable;
-                }
-            }
+            $user = $this->resolveUserFromState($request);
 
             if (!$user) {
-                return redirect(config('app.frontend_url', 'https://app.docum24.com') . '/settings?error=not_authenticated');
+                return redirect(config('app.frontend_url', 'https://app.docum24.com') . '?error=not_authenticated');
             }
 
             \App\Models\UserConnection::updateOrCreate(
@@ -152,7 +151,33 @@ class ConnectionController extends Controller
     }
 
 
-        public function index()
+    /**
+     * Resolve user from encrypted OAuth state parameter
+     */
+    private function resolveUserFromState(Request $request)
+    {
+        // Try encrypted state first (contains user_id)
+        try {
+            $state = decrypt($request->input('state', ''));
+            $userId = explode('|', $state)[0];
+            $user = \App\Models\User::find($userId);
+            if ($user) return $user;
+        } catch (\Exception $e) {}
+
+        // Fallback: authenticated user
+        $user = Auth::user();
+        if ($user) return $user;
+
+        // Fallback: cookie token
+        $token = $request->cookie('auth_token') ?? session('auth_token');
+        if ($token) {
+            return \Laravel\Sanctum\PersonalAccessToken::findToken($token)?->tokenable;
+        }
+
+        return null;
+    }
+
+    public function index()
     {
         $connections = UserConnection::where('user_id', Auth::id())
             ->get()
@@ -172,7 +197,9 @@ class ConnectionController extends Controller
      */
     public function connectGmail()
     {
-        return Socialite::driver('google')
+        $state = encrypt(Auth::id() . '|gmail_connect');
+
+        $url = Socialite::driver('google')
             ->stateless()
             ->redirectUrl(config('services.google_gmail.redirect'))
             ->scopes([
@@ -182,9 +209,12 @@ class ConnectionController extends Controller
             ->with([
                 'access_type' => 'offline',
                 'prompt' => 'consent',
-                'state' => 'gmail_connect',
+                'state' => $state,
             ])
-            ->redirect();
+            ->redirect()
+            ->getTargetUrl();
+
+        return response()->json(['url' => $url]);
     }
 
     /**
@@ -198,20 +228,11 @@ class ConnectionController extends Controller
                 ->redirectUrl(config('services.google_gmail.redirect'))
                 ->user();
 
-            $user = Auth::user();
-
-            // Si no hay usuario logueado, buscar por state/session
-            if (!$user) {
-                // Intentar obtener usuario del token en cookie/session
-                $token = $request->cookie('auth_token') ?? session('auth_token');
-                if ($token) {
-                    $user = \Laravel\Sanctum\PersonalAccessToken::findToken($token)?->tokenable;
-                }
-            }
+            $user = $this->resolveUserFromState($request);
 
             if (!$user) {
                 return redirect(config('app.frontend_url', 'https://app.docum24.com')
-                    . '/settings?error=not_authenticated');
+                    . '?error=not_authenticated');
             }
 
             UserConnection::updateOrCreate(
@@ -242,7 +263,9 @@ class ConnectionController extends Controller
      */
     public function connectDrive()
     {
-        return Socialite::driver('google')
+        $state = encrypt(Auth::id() . '|drive_connect');
+
+        $url = Socialite::driver('google')
             ->stateless()
             ->redirectUrl(config('services.google_drive.redirect'))
             ->scopes([
@@ -251,9 +274,12 @@ class ConnectionController extends Controller
             ->with([
                 'access_type' => 'offline',
                 'prompt' => 'consent',
-                'state' => 'drive_connect',
+                'state' => $state,
             ])
-            ->redirect();
+            ->redirect()
+            ->getTargetUrl();
+
+        return response()->json(['url' => $url]);
     }
 
     /**
@@ -267,17 +293,11 @@ class ConnectionController extends Controller
                 ->redirectUrl(config('services.google_drive.redirect'))
                 ->user();
 
-            $user = Auth::user();
-            if (!$user) {
-                $token = $request->cookie('auth_token') ?? session('auth_token');
-                if ($token) {
-                    $user = \Laravel\Sanctum\PersonalAccessToken::findToken($token)?->tokenable;
-                }
-            }
+            $user = $this->resolveUserFromState($request);
 
             if (!$user) {
                 return redirect(config('app.frontend_url', 'https://app.docum24.com')
-                    . '/settings?error=not_authenticated');
+                    . '?error=not_authenticated');
             }
 
             UserConnection::updateOrCreate(
