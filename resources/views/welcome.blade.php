@@ -113,10 +113,37 @@
 
         /* HERO */
         .hero-wrap {
-            background: var(--cream);
-            border-bottom: 1px solid var(--line);
-            padding-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%);
+            border-bottom: none;
+            padding-bottom: 0;
         }
+        .hero-wrap::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(245,48,3,0.12) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(59,130,246,0.1) 0%, transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(16,185,129,0.08) 0%, transparent 40%);
+            animation: heroMesh 12s ease-in-out infinite alternate;
+        }
+        @keyframes heroMesh {
+            0% { transform: translate(0,0) scale(1); }
+            100% { transform: translate(-3%,2%) scale(1.05); }
+        }
+        .hero-wrap .hero h1, .hero-wrap .hero-sub, .hero-wrap .badge, .hero-wrap .ai-callout-text { color: rgba(255,255,255,0.75); }
+        .hero-wrap .hero h1 { color: #fff; }
+        .hero-wrap .hero h1 em { color: #FF6B47; }
+        .hero-wrap .ai-callout { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); backdrop-filter: blur(12px); }
+        .hero-wrap .ai-callout-text strong { color: #fff; }
+        .hero-wrap .badge { border-color: rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); }
+        .hero-wrap .badge-dot { background: #FF6B47; }
+        .hero-wrap .btn-dark { background: #F53003; border-color: #F53003; }
+        .hero-wrap .btn-dark:hover { background: #ff4520; border-color: #ff4520; }
+        .hero-wrap .btn-ghost { color: #fff; border-color: rgba(255,255,255,0.2); }
+        .hero-wrap .btn-ghost:hover { border-color: rgba(255,255,255,0.5); }
 
         .hero {
             padding: 7.5rem 2.5rem 2rem;
@@ -271,19 +298,63 @@
             border-color: #19140060;
         }
 
-        /* HERO VISUAL — NO overflow:hidden, card flottanti visibili */
+        /* HERO VISUAL — Mockup con perspectiva */
         .hero-visual-wrap {
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 3rem 2.5rem;
+            padding: 2rem 0;
+            perspective: 1200px;
         }
+        .hero-mockup {
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.08);
+            transform: rotateY(-8deg) rotateX(4deg);
+            transition: transform 0.5s ease;
+            animation: mockupFloat 6s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-mockup:hover { transform: rotateY(-2deg) rotateX(1deg) scale(1.02); }
+        @keyframes mockupFloat {
+            0%,100% { transform: rotateY(-8deg) rotateX(4deg) translateY(0); }
+            50% { transform: rotateY(-8deg) rotateX(4deg) translateY(-8px); }
+        }
+        .hero-mockup-bar {
+            height: 32px; background: #1e1e1e; display: flex; align-items: center; padding: 0 12px; gap: 6px;
+        }
+        .hero-mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .hero-mockup-screen { width: 100%; display: block; }
+        .hero-glow {
+            position: absolute; width: 300px; height: 300px; border-radius: 50%;
+            background: rgba(245,48,3,0.2); filter: blur(80px);
+            top: 50%; left: 50%; transform: translate(-50%,-50%);
+            z-index: 1; pointer-events: none;
+        }
+        /* Stats flotantes sobre el mockup */
+        .hero-float-card {
+            position: absolute; z-index: 3;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+            border-radius: 12px; padding: 12px 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            animation: floatCard 4s ease-in-out infinite;
+        }
+        .hero-float-card.hf-1 { top: 15%; right: -30px; animation-delay: 0s; }
+        .hero-float-card.hf-2 { bottom: 20%; left: -30px; animation-delay: 1.5s; }
+        @keyframes floatCard {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .hf-num { font-size: 20px; font-weight: 700; color: #1b1b18; line-height: 1; }
+        .hf-label { font-size: 10px; color: #706f6c; margin-top: 2px; }
+        .hf-icon { font-size: 18px; margin-bottom: 4px; }
 
         @media(max-width:800px) {
-            .hero-visual-wrap {
-                display: none;
-            }
+            .hero-visual-wrap { display: none; }
         }
 
         .doc-card {
@@ -1024,118 +1095,37 @@
         </div>
 
         <!-- VISUAL -->
-        <div class="hero-visual-wrap fu3" style="position:relative;">
-
-            <!-- Logo flotante + badge utenti -->
-            <div style="position:absolute;
-                        top:360px;
-                        right:140px;
-                        animation: floatLogo 4s ease-in-out infinite;
-                        pointer-events:none;
-                        z-index:2;">
-                
-                <img src="{{ asset('images/logo_vertical_color.png') }}"
-                    alt="Docum24"
-                    style="height:120px;
-                            opacity:0.6;
-                            display:block;">
-
-                <!-- Badge utenti registrati -->
-                <div style="position:absolute;
-                            top:-10px;
-                            right:-14px;
-                            background:#fff;
-                            border:1px solid var(--line);
-                            border-radius:8px;
-                            padding:5px 10px;
-                            box-shadow:0 4px 14px rgba(0,0,0,0.1);
-                            text-align:center;
-                            white-space:nowrap;">
-                    <div style="font-size:15px;font-weight:600;color:var(--ink);line-height:1;" id="user-counter">—</div>
-                    <div style="font-size:9px;color:var(--mid);margin-top:2px;">Utenti registrati</div>
-                </div>
-
+        <div class="hero-visual-wrap fu3">
+            <div class="hero-glow"></div>
+            
+            <!-- Floating stats -->
+            <div class="hero-float-card hf-1">
+                <div class="hf-icon">📄</div>
+                <div class="hf-num" id="hero-doc-counter">142</div>
+                <div class="hf-label">Documenti questo mese</div>
+            </div>
+            <div class="hero-float-card hf-2">
+                <div class="hf-icon">⚡</div>
+                <div class="hf-num">−78%</div>
+                <div class="hf-label">Tempo di ricerca</div>
             </div>
 
-            <!-- Floating card top-right -->
-            <div class="fc fc-top">
-                <div class="fc-stat">142</div>
-                <div class="fc-label">Documenti questo mese</div>
-            </div>
-            <!-- Floating card bottom-left -->
-            <div class="fc fc-bot">
-                <div class="fc-stat">−78%</div>
-                <div class="fc-label">Tempo di ricerca</div>
-            </div>
-
-            <div class="doc-card" style="position:relative;z-index:1;">
-                <div class="doc-card-header">
-                    <span class="doc-card-title">Progetto: Accordi 2025</span>
-                    <span class="tag tag-act">Attivo</span>
+            <!-- App mockup -->
+            <div class="hero-mockup">
+                <div class="hero-mockup-bar">
+                    <span class="hero-mockup-dot" style="background:#ff5f57;"></span>
+                    <span class="hero-mockup-dot" style="background:#febc2e;"></span>
+                    <span class="hero-mockup-dot" style="background:#28c840;"></span>
+                    <span style="flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.4);font-family:monospace;">app.docum24.com</span>
                 </div>
-                <div class="doc-row">
-                    <div class="doc-ico" style="background:#fff2f2;"><svg viewBox="0 0 16 16" fill="none"
-                            stroke="#f53003" stroke-width="1.5">
-                            <path d="M4 2h6l3 3v9H4V2z" />
-                            <path d="M10 2v3h3" />
-                        </svg></div>
-                    <span class="doc-name">Contratto_NDA_cliente.pdf</span>
-                    <span class="tag tag-red">Contratto</span>
-                    <span class="doc-date">oggi</span>
-                </div>
-                <div class="doc-row">
-                    <div class="doc-ico" style="background:#f0fdf4;"><svg viewBox="0 0 16 16" fill="none"
-                            stroke="#15803d" stroke-width="1.5">
-                            <path d="M4 2h6l3 3v9H4V2z" />
-                            <path d="M10 2v3h3" />
-                        </svg></div>
-                    <span class="doc-name">Fattura_marzo_2025.pdf</span>
-                    <span class="tag tag-grn">Fattura</span>
-                    <span class="doc-date">ieri</span>
-                </div>
-                <div class="doc-row">
-                    <div class="doc-ico" style="background:#eff6ff;"><svg viewBox="0 0 16 16" fill="none"
-                            stroke="#1d4ed8" stroke-width="1.5">
-                            <path d="M4 2h6l3 3v9H4V2z" />
-                            <path d="M10 2v3h3" />
-                        </svg></div>
-                    <span class="doc-name">Proposta_commerciale.docx</span>
-                    <span class="tag tag-blu">Proposta</span>
-                    <span class="doc-date">3 mar</span>
-                </div>
-                <div class="doc-row">
-                    <div class="doc-ico" style="background:#fff2f2;"><svg viewBox="0 0 16 16" fill="none"
-                            stroke="#f53003" stroke-width="1.5">
-                            <path d="M4 2h6l3 3v9H4V2z" />
-                            <path d="M10 2v3h3" />
-                        </svg></div>
-                    <span class="doc-name">Accordo_servizio_v2.pdf</span>
-                    <span class="tag tag-red">Contratto</span>
-                    <span class="doc-date">28 feb</span>
-                </div>
-                <div style="padding-top:.85rem; border-top:1px solid var(--line); margin-top:.1rem;">
-                    <div class="ai-chip">
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                            <circle cx="8" cy="8" r="3" />
-                            <path d="M8 2v1M8 13v1M2 8h1M13 8h1" />
-                        </svg>
-                        AI: 2 contratti in scadenza questa settimana
-                    </div>
-                </div>
+                <img class="hero-mockup-screen" src="https://app.docum24.com/images/screenshot-dashboard.png" alt="Docum24 Dashboard"
+                     onerror="this.style.height='280px';this.style.background='linear-gradient(135deg,#1a1a2e,#0f3460)';this.alt='';"
+                     loading="lazy">
             </div>
         </div>
 
     </div>
 </div>
-
-<!-- Animación flotante -->
-<style>
-@keyframes floatLogo {
-    0%   { transform: translateY(0px) rotate(0deg); }
-    50%  { transform: translateY(-14px) rotate(2deg); }
-    100% { transform: translateY(0px) rotate(0deg); }
-}
-</style>
 
     
     <!-- AI CORE -->
