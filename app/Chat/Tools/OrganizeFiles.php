@@ -74,7 +74,15 @@ class OrganizeFiles implements ChatTool
         $request->setUserResolver(fn() => $user);
         Auth::setUser($user);
 
-        $response = $controller->organize($request, $proyecto);
-        return json_decode($response->getContent(), true);
+        $response = $controller->organize(\$request, \$proyecto);
+        \$data = json_decode(\$response->getContent(), true);
+        
+        // Trigger sidebar refresh in frontend
+        if (!empty(\$data['organized']) && \$data['organized'] > 0) {
+            \$data['frontend_action'] = 'files_organized';
+            \$data['frontend_payload'] = ['proyecto_id' => \$proyectoId];
+        }
+        
+        return \$data;
     }
 }
