@@ -13,7 +13,146 @@ class ConnectionController extends Controller
     /**
      * Listar conexiones del usuario
      */
-    public function index()
+
+    // ============================================
+    // Google Contacts
+    // ============================================
+
+    public function connectContacts()
+    {
+        return \Laravel\Socialite\Facades\Socialite::driver('google')
+            ->stateless()
+            ->redirectUrl(config('services.google_contacts.redirect'))
+            ->scopes([
+                'https://www.googleapis.com/auth/contacts.readonly',
+            ])
+            ->with([
+                'access_type' => 'offline',
+                'prompt' => 'consent',
+                'state' => 'contacts_connect',
+            ])
+            ->redirect();
+    }
+
+    public function callbackContacts(Request $request)
+    {
+        try {
+            $socialUser = \Laravel\Socialite\Facades\Socialite::driver('google')
+                ->stateless()
+                ->redirectUrl(config('services.google_contacts.redirect'))
+                ->user();
+
+            $user = \Illuminate\Support\Facades\Auth::user();
+            if (!$user) {
+                $token = $request->cookie('auth_token') ?? session('auth_token');
+                if ($token) {
+                    $user = \Laravel\Sanctum\PersonalAccessToken::findToken($token)?->tokenable;
+                }
+            }
+
+            if (!$user) {
+                return redirect(config('app.frontend_url', 'https://app.docum24.com') . '/settings?error=not_authenticated');
+            }
+
+            \App\Models\UserConnection::updateOrCreate(
+                ['user_id' => $user->id, 'provider' => 'contacts'],
+                [
+                    'access_token' => $socialUser->token,
+                    'refresh_token' => $socialUser->refreshToken,
+                    'token_expires_at' => now()->addSeconds($socialUser->expiresIn ?? 3600),
+                    'email' => $socialUser->getEmail(),
+                    'scopes' => ['contacts.readonly'],
+                    'active' => true,
+                ]
+            );
+
+            // Importar contactos en background
+            $this->syncGoogleContacts($user, $socialUser->token);
+
+            return redirect(config('app.frontend_url', 'https://app.docum24.com') . '/settings?connected=contacts');
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Contacts connect failed', ['error' => $e->getMessage()]);
+            return redirect(config('app.frontend_url', 'https://app.docum24.com') . '/settings?error=contacts_connect_failed');
+        }
+    }
+
+    public function syncContacts(Request $request)
+    {
+        $user = $request->user();
+        $connection = \App\Models\UserConnection::where('user_id', $user->id)
+            ->where('provider', 'contacts')
+            ->where('active', true)
+            ->first();
+
+        if (!$connection) {
+            return response()->json(['message' => 'Google Contacts non collegato'], 422);
+        }
+
+        $count = $this->syncGoogleContacts($user, $connection->access_token);
+        return response()->json(['success' => true, 'imported' => $count]);
+    }
+
+    private function syncGoogleContacts($user, string $accessToken): int
+    {
+        $imported = 0;
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::withToken($accessToken)
+                ->get('https://people.googleapis.com/v1/people/me/connections', [
+                    'personFields' => 'names,phoneNumbers,emailAddresses,organizations',
+                    'pageSize' => 500,
+                ]);
+
+            if (!$response->successful()) {
+                \Illuminate\Support\Facades\Log::error('Google Contacts API error', ['status' => $response->status()]);
+                return 0;
+            }
+
+            $connections = $response->json('connections', []);
+
+            foreach ($connections as $person) {
+                $names = $person['names'][0] ?? null;
+                if (!$names) continue;
+
+                $nome = $names['givenName'] ?? '';
+                $cognome = $names['familyName'] ?? '';
+                if (empty($nome) && empty($cognome)) continue;
+
+                $phone = null;
+                if (!empty($person['phoneNumbers'])) {
+                    $phone = $person['phoneNumbers'][0]['canonicalForm']
+                        ?? $person['phoneNumbers'][0]['value']
+                        ?? null;
+                }
+
+                $email = $person['emailAddresses'][0]['value'] ?? null;
+                $org = $person['organizations'][0]['name'] ?? null;
+
+                // Upsert por nombre (evitar duplicados)
+                \App\Models\Contact::updateOrCreate(
+                    [
+                        'user_id' => $user->id,
+                        'nome' => $nome,
+                        'cognome' => $cognome ?: null,
+                    ],
+                    [
+                        'telefono' => $phone,
+                        'email' => $email,
+                        'azienda' => $org,
+                    ]
+                );
+                $imported++;
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Sync contacts error', ['error' => $e->getMessage()]);
+        }
+
+        return $imported;
+    }
+
+
+        public function index()
     {
         $connections = UserConnection::where('user_id', Auth::id())
             ->get()

@@ -88,6 +88,12 @@ return [
         'redirect' => env('GOOGLE_GMAIL_REDIRECT_URL', '/api/connections/gmail/callback'),
     ],
 
+    'google_contacts' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_CONTACTS_REDIRECT_URL', '/api/connections/contacts/callback'),
+    ],
+
     'google_drive' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

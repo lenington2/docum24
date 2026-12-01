@@ -27,6 +27,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Api\SocialAuthController::class, 'redirect']);
 Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Api\SocialAuthController::class, 'callback']);
 Route::get('/connections/drive/callback', [ConnectionController::class, 'callbackDrive']);
+Route::get('/connections/contacts/callback', [ConnectionController::class, 'callbackContacts']);
 Route::get('/connections/gmail/callback', [ConnectionController::class, 'callbackGmail']);
 Route::post('/auth/{provider}/token', [\App\Http\Controllers\Api\SocialAuthController::class, 'tokenLogin']);
 
@@ -159,6 +160,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/connections', [ConnectionController::class, 'index']);
     Route::delete('/connections/{provider}', [ConnectionController::class, 'disconnect']);
     Route::get('/connections/drive/connect', [ConnectionController::class, 'connectDrive']);
+    Route::get('/connections/contacts/connect', [\App\Http\Controllers\ConnectionController::class, 'connectContacts']);
+    Route::post('/connections/contacts/sync', [\App\Http\Controllers\ConnectionController::class, 'syncContacts']);
     Route::get('/connections/gmail/connect', [ConnectionController::class, 'connectGmail']);
 
     // Condivisione - gestione (autenticato)
