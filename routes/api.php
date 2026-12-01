@@ -32,6 +32,12 @@ Route::post('/auth/{provider}/token', [\App\Http\Controllers\Api\SocialAuthContr
 
 
 // ─── Protegidas con Sanctum ────────────────────
+
+// Condivisione - accesso esterno (no auth, solo token)
+Route::get('/shared/{token}', [\App\Http\Controllers\SharedAccessController::class, 'accessByToken']);
+Route::get('/shared/{token}/proyecto/{proyecto}', [\App\Http\Controllers\SharedAccessController::class, 'sharedDataroom']);
+Route::get('/shared/{token}/download/{documento}', [\App\Http\Controllers\SharedAccessController::class, 'sharedDownload']);
+
 Route::middleware('auth:sanctum')->group(function () {
 
     // Auth
@@ -147,6 +153,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/connections/{provider}', [ConnectionController::class, 'disconnect']);
     Route::get('/connections/drive/connect', [ConnectionController::class, 'connectDrive']);
     Route::get('/connections/gmail/connect', [ConnectionController::class, 'connectGmail']);
+
+    // Condivisione - gestione (autenticato)
+    Route::get('/shares', [\App\Http\Controllers\SharedAccessController::class, 'index']);
+    Route::post('/shares', [\App\Http\Controllers\SharedAccessController::class, 'store']);
+    Route::put('/shares/{share}', [\App\Http\Controllers\SharedAccessController::class, 'update']);
+    Route::delete('/shares/{share}', [\App\Http\Controllers\SharedAccessController::class, 'destroy']);
+    Route::post('/shares/{share}/resend', [\App\Http\Controllers\SharedAccessController::class, 'resend']);
+
     Route::get('/import-rules', [ConnectionController::class, 'rules']);
     Route::post('/import-rules', [ConnectionController::class, 'createRule']);
     Route::post('/import-rules/{rule}/toggle', [ConnectionController::class, 'toggleRule']);
