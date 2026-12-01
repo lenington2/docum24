@@ -2,6 +2,7 @@
 
 namespace App\Chat\Tools;
 
+use App\Chat\ChatTool;
 use App\Models\Proyecto;
 use App\Models\Categoria;
 use App\Models\Documento;
@@ -9,9 +10,9 @@ use App\Http\Controllers\OrganizeController;
 use App\Services\ClaudeService;
 use Illuminate\Support\Facades\Auth;
 
-class OrganizeFiles
+class OrganizeFiles implements ChatTool
 {
-    public static function definition(): array
+    public function definition(): array
     {
         return [
             'name' => 'organize_files',
@@ -29,9 +30,9 @@ class OrganizeFiles
         ];
     }
 
-    public static function execute(array $params, $user, $context): array
+    public function execute(array $input, $user): array
     {
-        $proyectoId = $params['proyecto_id'] ?? $context['proyecto_id'] ?? null;
+        $proyectoId = $input['proyecto_id'] ?? null;
 
         if (!$proyectoId) {
             return [
@@ -71,12 +72,9 @@ class OrganizeFiles
         $controller = new OrganizeController(app(ClaudeService::class));
         $request = new \Illuminate\Http\Request();
         $request->setUserResolver(fn() => $user);
-
-        // Simular auth
         Auth::setUser($user);
-        $response = $controller->organize($request, $proyecto);
-        $data = json_decode($response->getContent(), true);
 
-        return $data;
+        $response = $controller->organize($request, $proyecto);
+        return json_decode($response->getContent(), true);
     }
 }
