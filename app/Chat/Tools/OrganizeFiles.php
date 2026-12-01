@@ -46,7 +46,6 @@ class OrganizeFiles implements ChatTool
             return ['success' => false, 'message' => 'Progetto non trovato o non autorizzato.'];
         }
 
-        // Verificar si hay documentos sin categoría
         $senzaCategoria = Categoria::where('proyecto_id', $proyecto->id)
             ->where('nombre', 'Senza Categoria')
             ->first();
@@ -63,26 +62,24 @@ class OrganizeFiles implements ChatTool
         if ($count === 0) {
             return [
                 'success' => true,
-                'message' => 'La categoria "Senza Categoria" è vuota, tutti i documenti sono già organizzati!',
+                'message' => 'La categoria "Senza Categoria" e vuota, tutti i documenti sono gia organizzati!',
                 'organized' => 0,
             ];
         }
 
-        // Ejecutar la organización
         $controller = new OrganizeController(app(ClaudeService::class));
         $request = new \Illuminate\Http\Request();
         $request->setUserResolver(fn() => $user);
         Auth::setUser($user);
 
-        $response = $controller->organize(\$request, \$proyecto);
-        \$data = json_decode(\$response->getContent(), true);
-        
-        // Trigger sidebar refresh in frontend
-        if (!empty(\$data['organized']) && \$data['organized'] > 0) {
-            \$data['frontend_action'] = 'files_organized';
-            \$data['frontend_payload'] = ['proyecto_id' => \$proyectoId];
+        $response = $controller->organize($request, $proyecto);
+        $data = json_decode($response->getContent(), true);
+
+        if (!empty($data['organized']) && $data['organized'] > 0) {
+            $data['frontend_action'] = 'files_organized';
+            $data['frontend_payload'] = ['proyecto_id' => $proyectoId];
         }
-        
-        return \$data;
+
+        return $data;
     }
 }
