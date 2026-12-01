@@ -1065,7 +1065,7 @@
         <div>
             <div class="badge fu"><span class="badge-dot"></span>Gestione documentale con AI</div>
             <div class="badge fu" style="margin-left:8px;background:#1b1b18;color:#fff;border-color:#1b1b18;">
-                <span class="icon" style="font-size:14px;vertical-align:middle;">construction</span> <strong>Beta - Versione 1.3</strong>
+                <span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle;">construction</span> <strong>Beta - Versione 1.3</strong>
             </div>
             <h1 class="fu2">I tuoi documenti,<br><em>gestiti dall'AI.</em></h1>
             <p class="hero-sub fu3">Docum24 organizza tutta la documentazione della tua azienda, impara il tuo
@@ -1100,12 +1100,12 @@
             
             <!-- Floating stats -->
             <div class="hero-float-card hf-1">
-                <div class="hf-icon"><span class="icon" style="font-size:18px;">description</span></div>
+                <div class="hf-icon"><span class="material-symbols-rounded" style="font-size:18px;">description</span></div>
                 <div class="hf-num" id="hero-doc-counter">142</div>
                 <div class="hf-label">Documenti questo mese</div>
             </div>
             <div class="hero-float-card hf-2">
-                <div class="hf-icon"><span class="icon" style="font-size:18px;">bolt</span></div>
+                <div class="hf-icon"><span class="material-symbols-rounded" style="font-size:18px;">bolt</span></div>
                 <div class="hf-num">−78%</div>
                 <div class="hf-label">Tempo di ricerca</div>
             </div>
