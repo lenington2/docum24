@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docu Mascot 3D</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #F8F6F2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100vh; overflow: hidden;
+    font-family: 'Instrument Serif', Georgia, serif;
+  }
+  #c { width: 100%; max-width: 500px; height: 550px; cursor: default; touch-action: none; }
+  .hi { text-align: center; margin-top: 0.3rem; font-style: italic; font-size: 1.4rem; color: #1b1b18; opacity: 0.5; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hi">Ciao! Sono Docu.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+<script>
+(function(){
+  const cv = document.getElementById('c');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xF8F6F2);
+
+  const cam = new THREE.PerspectiveCamera(28, cv.clientWidth/cv.clientHeight, 0.1, 100);
+  cam.position.set(0, 0.2, 7.5);
+  cam.lookAt(0, -0.1, 0);
+
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  r.setSize(cv.clientWidth, cv.clientHeight);
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.2;
+
+  // Soft studio lighting — key to the Pixar look
+  scene.add(new THREE.AmbientLight(0xfff8f0, 0.55));
+
+  const key = new THREE.DirectionalLight(0xffffff, 0.9);
+  key.position.set(3, 5, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 6;
+  key.shadow.bias = -0.001;
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0xffeedd, 0.4);
+  fill.position.set(-4, 2, 2);
+  scene.add(fill);
+
+  const rim = new THREE.DirectionalLight(0xddeeff, 0.35);
+  rim.position.set(0, 3, -5);
+  scene.add(rim);
+
+  const bottom = new THREE.DirectionalLight(0xfff5ee, 0.2);
+  bottom.position.set(0, -3, 3);
+  scene.add(bottom);
+
+  // Ground
+  const gnd = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 10),
+    new THREE.ShadowMaterial({ opacity: 0.1 })
+  );
+  gnd.rotation.x = -Math.PI/2;
+  gnd.position.y = -1.95;
+  gnd.receiveShadow = true;
+  scene.add(gnd);
+
+  // Ground plane visible
+  const gndVisible = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 10),
+    new THREE.MeshStandardMaterial({ color: 0xF8F6F2, roughness: 1 })
+  );
+  gndVisible.rotation.x = -Math.PI/2;
+  gndVisible.position.y = -1.96;
+  scene.add(gndVisible);
+
+  // === MATERIALS ===
+  // Docum24 red-orange — the main body color
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0xF55535,
+    roughness: 0.65,
+    metalness: 0.0,
+  });
+  const bodyLightMat = new THREE.MeshStandardMaterial({
+    color: 0xF87058,
+    roughness: 0.7,
+  });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.15,
+    metalness: 0.0,
+  });
+  const pupilMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1a18,
+    roughness: 0.08,
+    metalness: 0.05,
+  });
+  const cheekMat = new THREE.MeshStandardMaterial({
+    color: 0xffb8a0,
+    roughness: 0.85,
+    transparent: true,
+    opacity: 0.55,
+  });
+  const shoeMat = new THREE.MeshStandardMaterial({
+    color: 0xffb8a0,
+    roughness: 0.55,
+  });
+  const mouthMat = new THREE.MeshStandardMaterial({
+    color: 0x8B2518,
+    roughness: 0.4,
+  });
+  const mouthDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x5a1510,
+    roughness: 0.3,
+  });
+  const folderMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.3,
+    metalness: 0.0,
+  });
+  const paperMat = new THREE.MeshStandardMaterial({
+    color: 0xfafafa,
+    roughness: 0.25,
+  });
+  const cornerMat = new THREE.MeshStandardMaterial({
+    color: 0xF53003,
+    roughness: 0.3,
+  });
+  const lineMat = new THREE.MeshStandardMaterial({
+    color: 0xe0e0e0,
+    roughness: 0.5,
+  });
+  const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+  const ch = new THREE.Group();
+  scene.add(ch);
+
+  // === BODY — large smooth sphere, slightly squished ===
+  const bodyGeo = new THREE.SphereGeometry(1.25, 64, 64);
+  const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+  bodyMesh.scale.set(1, 0.92, 0.88);
+  bodyMesh.castShadow = true;
+  bodyMesh.position.y = 0.1;
+  ch.add(bodyMesh);
+
+  // === ARMS — blob shapes extending from body sides, curving down ===
+  function makeArm(side) {
+    const g = new THREE.Group();
+    // Shoulder merge
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), bodyMat);
+    shoulder.position.set(side * 0.2, 0.05, 0);
+    shoulder.scale.set(0.9, 0.85, 0.75);
+    shoulder.castShadow = true;
+    g.add(shoulder);
+    // Arm tube
+    const armCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.55, 16), bodyMat);
+    armCyl.position.set(side * 0.35, -0.2, 0);
+    armCyl.rotation.z = side * 0.35;
+    armCyl.castShadow = true;
+    g.add(armCyl);
+    // Hand blob
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 20), bodyMat);
+    hand.position.set(side * 0.48, -0.5, 0);
+    hand.castShadow = true;
+    g.add(hand);
+    g.position.set(side * 1.0, -0.05, 0);
+    return g;
+  }
+  const armL = makeArm(-1); ch.add(armL);
+  const armR = makeArm(1); ch.add(armR);
+
+  // === LEGS — short, directly under body ===
+  function makeLeg(x) {
+    const g = new THREE.Group();
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.4, 16), bodyMat);
+    leg.castShadow = true;
+    g.add(leg);
+    // Shoe
+    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), shoeMat);
+    shoe.scale.set(1.15, 0.5, 1.4);
+    shoe.position.set(0, -0.28, 0.08);
+    shoe.castShadow = true;
+    g.add(shoe);
+    g.position.set(x, -1.35, 0.08);
+    return g;
+  }
+  const legL = makeLeg(-0.38); ch.add(legL);
+  const legR = makeLeg(0.38); ch.add(legR);
+
+  // === EYES — large, prominent, Pixar-style ===
+  function makeEye(x) {
+    const eg = new THREE.Group();
+    // White sphere
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.33, 32, 32), eyeWhiteMat);
+    white.scale.set(0.8, 1.0, 0.55);
+    eg.add(white);
+    // Pupil
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 24), pupilMat);
+    pupil.position.set(0, -0.02, 0.17);
+    pupil.scale.set(0.85, 0.85, 0.5);
+    white.add(pupil);
+    // Big shine
+    const sh1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), shineMat);
+    sh1.position.set(-0.06, 0.08, 0.18);
+    white.add(sh1);
+    // Small shine
+    const sh2 = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), shineMat);
+    sh2.position.set(0.05, -0.05, 0.19);
+    white.add(sh2);
+    eg.position.set(x, 0.3, 0.82);
+    return { group: eg, white, pupil };
+  }
+  const eyeL = makeEye(-0.32);
+  const eyeR = makeEye(0.32);
+  bodyMesh.add(eyeL.group);
+  bodyMesh.add(eyeR.group);
+
+  // Eyelids
+  function makeLid(x) {
+    const lid = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, 20, 12, 0, Math.PI*2, 0, Math.PI*0.5),
+      bodyMat
+    );
+    lid.position.set(x, 0.3, 0.81);
+    lid.scale.set(0.82, 0, 0.58);
+    return lid;
+  }
+  const lidL = makeLid(-0.32); bodyMesh.add(lidL);
+  const lidR = makeLid(0.32); bodyMesh.add(lidR);
+
+  // === CHEEKS ===
+  const chkL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), cheekMat);
+  chkL.position.set(-0.65, 0.05, 0.7);
+  chkL.scale.set(1, 0.6, 0.3);
+  bodyMesh.add(chkL);
+  const chkR = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), cheekMat);
+  chkR.position.set(0.65, 0.05, 0.7);
+  chkR.scale.set(1, 0.6, 0.3);
+  bodyMesh.add(chkR);
+
+  // === MOUTH ===
+  // Smile line
+  const mc = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(-0.14, -0.03, 0.96),
+    new THREE.Vector3(0, -0.14, 1.02),
+    new THREE.Vector3(0.14, -0.03, 0.96)
+  );
+  bodyMesh.add(new THREE.Mesh(new THREE.TubeGeometry(mc, 20, 0.025, 8, false), mouthMat));
+  // Open mouth
+  const om = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), mouthDarkMat);
+  om.position.set(0, -0.1, 0.97);
+  om.scale.set(1.5, 0.8, 0.5);
+  bodyMesh.add(om);
+
+  // === FOLDER ACCESSORY (on head) ===
+  const folder = new THREE.Group();
+
+  // Folder base
+  const fBase = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.06, 0.45, 2, 1, 2), folderMat);
+  fBase.castShadow = true;
+  folder.add(fBase);
+  // Back
+  const fBack = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.3, 0.03), folderMat);
+  fBack.position.set(0, 0.15, -0.21);
+  folder.add(fBack);
+  // Tab
+  const fTab = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.03), folderMat);
+  fTab.position.set(-0.14, 0.3, -0.21);
+  folder.add(fTab);
+  // Paper sticking up
+  const fPaper = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.015), paperMat);
+  fPaper.position.set(0, 0.11, -0.04);
+  fPaper.rotation.x = -0.1;
+  folder.add(fPaper);
+  // Lines on paper
+  for (let i = 0; i < 3; i++) {
+    const ln = new THREE.Mesh(new THREE.BoxGeometry(0.28 - i*0.05, 0.015, 0.004), lineMat);
+    ln.position.set(-0.03, 0.17 - i*0.05, -0.02);
+    folder.add(ln);
+  }
+  // Red corner
+  const cs = new THREE.Shape();
+  cs.moveTo(0,0); cs.lineTo(0.12,0); cs.lineTo(0,-0.12); cs.closePath();
+  const fCorner = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(cs, { depth: 0.015, bevelEnabled: false }),
+    cornerMat
+  );
+  fCorner.position.set(0.21, 0.21, -0.03);
+  folder.add(fCorner);
+
+  folder.position.set(0.1, 1.12, 0.12);
+  folder.rotation.set(-0.18, -0.2, 0.12);
+  bodyMesh.add(folder);
+
+  // === ANIMATION ===
+  let mx = 0, my = 0;
+  const clock = new THREE.Clock();
+
+  function ptr(e) {
+    const rect = cv.getBoundingClientRect();
+    const cx = e.clientX ?? (e.touches?.[0]?.clientX ?? rect.left+rect.width/2);
+    const cy = e.clientY ?? (e.touches?.[0]?.clientY ?? rect.top+rect.height/2);
+    mx = ((cx - rect.left) / rect.width) * 2 - 1;
+    my = -((cy - rect.top) / rect.height) * 2 + 1;
+  }
+  cv.addEventListener('mousemove', ptr);
+  cv.addEventListener('touchmove', ptr, {passive:true});
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    // Breathing & bob
+    ch.position.y = Math.sin(t * 0.9) * 0.05;
+    bodyMesh.scale.y = 0.92 + Math.sin(t * 0.9) * 0.01;
+    bodyMesh.scale.x = 1.0 - Math.sin(t * 0.9) * 0.006;
+
+    // Turn toward mouse — smooth
+    ch.rotation.y += (mx * 0.3 - ch.rotation.y) * 0.04;
+    ch.rotation.x += (-my * 0.07 - ch.rotation.x) * 0.04;
+
+    // Pupils follow
+    const pm = 0.07;
+    [eyeL, eyeR].forEach(e => {
+      e.pupil.position.x = mx * pm;
+      e.pupil.position.y = -0.02 + my * pm * 0.5;
+    });
+
+    // Blink every ~3.5s
+    const bc = t % 3.5;
+    const blink = (bc > 3.2 && bc < 3.35) ? 1.0 : 0.0;
+    lidL.scale.y += (blink - lidL.scale.y) * 0.3;
+    lidR.scale.y += (blink - lidR.scale.y) * 0.3;
+
+    // Arms gentle sway
+    armL.rotation.z = Math.sin(t * 0.7) * 0.12;
+    armL.position.y = -0.05 + Math.sin(t * 0.7) * 0.04;
+    armR.rotation.z = Math.sin(t * 0.7 + Math.PI) * 0.12;
+    armR.position.y = -0.05 + Math.sin(t * 0.7 + Math.PI) * 0.04;
+
+    // Legs tiny bounce
+    legL.position.y = -1.35 + Math.sin(t * 0.9) * 0.01;
+    legR.position.y = -1.35 + Math.sin(t * 0.9 + 0.4) * 0.01;
+
+    // Folder wobble
+    folder.rotation.z = 0.12 + Math.sin(t * 0.4) * 0.03;
+
+    r.render(scene, cam);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    cam.aspect = cv.clientWidth / cv.clientHeight;
+    cam.updateProjectionMatrix();
+    r.setSize(cv.clientWidth, cv.clientHeight);
+  });
+})();
+</script>
+</body>
+</html>
