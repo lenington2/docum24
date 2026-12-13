@@ -362,15 +362,16 @@
             z-index: 4;
             width: 70px;
             height: 70px;
-            animation: iconSpin3D 20s linear infinite;
+            animation: iconSpin3D 20s linear infinite, iconFloat 5s ease-in-out infinite;
             filter: drop-shadow(0 10px 30px rgba(245,48,3,0.3));
         }
         @keyframes iconSpin3D {
-            0% { transform: translateX(-50%) rotateY(0deg) translateY(0); }
-            25% { transform: translateX(-50%) rotateY(90deg) translateY(-6px); }
-            50% { transform: translateX(-50%) rotateY(180deg) translateY(0); }
-            75% { transform: translateX(-50%) rotateY(270deg) translateY(6px); }
-            100% { transform: translateX(-50%) rotateY(360deg) translateY(0); }
+            0% { transform: translateX(-50%) rotateY(0deg); }
+            100% { transform: translateX(-50%) rotateY(360deg); }
+        }
+        @keyframes iconFloat {
+            0%,100% { margin-top: 0; }
+            50% { margin-top: -12px; }
         }
 
         /* 3D Wireframe Section */
@@ -389,20 +390,38 @@
             z-index: 2;
             text-align: center;
         }
-        .icon-3d-float {
-            width: 90px;
-            height: 90px;
-            margin: 0 auto 1.5rem;
-            display: block;
-            animation: iconSpin3D2 25s linear infinite;
-            filter: drop-shadow(0 15px 40px rgba(245,48,3,0.25));
+        .mascot-wrap {
+            position: relative;
+            margin: 0 auto 1.2rem;
+            width: 220px;
         }
-        @keyframes iconSpin3D2 {
-            0% { transform: perspective(600px) rotateY(0deg) translateY(0); }
-            25% { transform: perspective(600px) rotateY(90deg) translateY(-8px); }
-            50% { transform: perspective(600px) rotateY(180deg) translateY(0); }
-            75% { transform: perspective(600px) rotateY(270deg) translateY(8px); }
-            100% { transform: perspective(600px) rotateY(360deg) translateY(0); }
+        .mascot-img {
+            width: 220px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            animation: mascotFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.12));
+            transition: transform 0.3s ease;
+        }
+        .mascot-img:hover {
+            transform: scale(1.05) rotate(-3deg);
+        }
+        .mascot-shadow-floor {
+            width: 120px;
+            height: 16px;
+            margin: -8px auto 0;
+            background: radial-gradient(ellipse, rgba(0,0,0,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: mascotShadow 3s ease-in-out infinite;
+        }
+        @keyframes mascotFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        @keyframes mascotShadow {
+            0%, 100% { transform: scaleX(1); opacity: 1; }
+            50% { transform: scaleX(0.8); opacity: 0.6; }
         }
         .sec-3d-title {
             font-size: clamp(1.8rem, 3vw, 2.6rem);
@@ -1169,7 +1188,6 @@
 
         <!-- VISUAL -->
         <div class="hero-visual-wrap fu3">
-            <img src="{{ asset('images/icon-512x512.png') }}" alt="" class="hero-icon-3d">
             <div class="hero-glow"></div>
             
             <!-- Floating stats -->
@@ -1298,12 +1316,15 @@
 
     <hr class="divider">
 
-    <!-- 3D ICON SECTION -->
+    <!-- MASCOT SECTION -->
     <section class="section-3d">
         <div class="section-3d-content">
-            <img src="{{ asset('images/icon-512x512.png') }}" alt="Docum24" class="icon-3d-float">
+            <div class="mascot-wrap">
+                <img src="{{ asset('images/docu-mascot.png') }}" alt="Docu - Assistente Docum24" class="mascot-img">
+                <div class="mascot-shadow-floor"></div>
+            </div>
             <h2 class="sec-3d-title">La tua azienda,<br><em>potenziata dall'AI.</em></h2>
-            <p class="sec-3d-sub">AI Growth System per professionisti, studi e PMI italiane.</p>
+            <p class="sec-3d-sub">Ciao! Sono Docu, il tuo assistente documentale.</p>
         </div>
     </section>
 
