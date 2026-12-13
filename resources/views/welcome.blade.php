@@ -1300,7 +1300,7 @@
 
     <hr class="divider">
 
-    <!-- 3D ICON SECTION -->
+    <!-- 3D WIREFRAME SECTION -->
     <section class="section-3d">
         <div class="section-3d-content">
             <img src="{{ asset('images/icon-512x512.png') }}" alt="Docum24" class="icon-3d-float">
