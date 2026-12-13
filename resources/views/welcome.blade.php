@@ -353,8 +353,89 @@
         .hf-label { font-size: 10px; color: #706f6c; margin-top: 2px; }
         .hf-icon { font-size: 18px; margin-bottom: 4px; }
 
+        /* 3D Icon spin in hero */
+        .hero-icon-3d {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            width: 70px;
+            height: 70px;
+            animation: iconSpin3D 20s linear infinite, iconFloat 5s ease-in-out infinite;
+            filter: drop-shadow(0 10px 30px rgba(245,48,3,0.3));
+        }
+        @keyframes iconSpin3D {
+            0% { transform: translateX(-50%) rotateY(0deg); }
+            100% { transform: translateX(-50%) rotateY(360deg); }
+        }
+        @keyframes iconFloat {
+            0%,100% { margin-top: 0; }
+            50% { margin-top: -12px; }
+        }
+
+        /* 3D Wireframe Section */
+        .section-3d {
+            position: relative;
+            overflow: hidden;
+            background: #faf9f6;
+            padding: 6rem 2rem;
+            min-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #wireframe-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+        }
+        .section-3d-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        .icon-3d-float {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 1.5rem;
+            display: block;
+            animation: iconSpin3D2 25s linear infinite, iconFloat2 6s ease-in-out infinite;
+            filter: drop-shadow(0 15px 40px rgba(245,48,3,0.25));
+        }
+        @keyframes iconSpin3D2 {
+            0% { transform: perspective(600px) rotateY(0deg); }
+            100% { transform: perspective(600px) rotateY(360deg); }
+        }
+        @keyframes iconFloat2 {
+            0%,100% { margin-top: 0; }
+            50% { margin-top: -15px; }
+        }
+        .sec-3d-title {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -.03em;
+            color: var(--ink);
+            margin-bottom: .8rem;
+        }
+        .sec-3d-title em {
+            font-family: 'Instrument Serif', serif;
+            font-style: italic;
+            font-weight: 400;
+            color: #c8963e;
+        }
+        .sec-3d-sub {
+            font-size: 13px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mid);
+        }
+
         @media(max-width:800px) {
             .hero-visual-wrap { display: none; }
+            .section-3d { min-height: 350px; padding: 4rem 1.5rem; }
         }
 
         .doc-card {
@@ -1096,6 +1177,7 @@
 
         <!-- VISUAL -->
         <div class="hero-visual-wrap fu3">
+            <img src="{{ asset('images/icon-512x512.png') }}" alt="" class="hero-icon-3d">
             <div class="hero-glow"></div>
             
             <!-- Floating stats -->
@@ -1224,6 +1306,17 @@
 
     <hr class="divider">
 
+    <!-- 3D WIREFRAME SECTION -->
+    <section class="section-3d">
+        <canvas id="wireframe-canvas"></canvas>
+        <div class="section-3d-content">
+            <img src="{{ asset('images/icon-512x512.png') }}" alt="Docum24" class="icon-3d-float">
+            <h2 class="sec-3d-title">La tua azienda,<br><em>potenziata dall'AI.</em></h2>
+            <p class="sec-3d-sub">AI Growth System per professionisti, studi e PMI italiane.</p>
+        </div>
+    </section>
+
+    <hr class="divider">
 
     <!-- STRUTTURA -->
     <section class="section">
@@ -1522,6 +1615,69 @@
 if (!localStorage.getItem('cookie_ok')) {
     document.getElementById('cookie-banner').style.display = 'flex';
 }
+</script>
+
+<!-- Three.js Wireframe -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function() {
+    const canvas = document.getElementById('wireframe-canvas');
+    if (!canvas) return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+    camera.position.z = 5;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Icosahedron wireframe (like the reference)
+    const geo = new THREE.IcosahedronGeometry(2.2, 1);
+    const edges = new THREE.EdgesGeometry(geo);
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x1b1b18, opacity: 0.12, transparent: true });
+    const wireframe = new THREE.LineSegments(edges, lineMat);
+    scene.add(wireframe);
+
+    // Vertices as small spheres (nodes)
+    const positions = geo.getAttribute('position');
+    const added = new Set();
+    const nodeMat = new THREE.MeshBasicMaterial({ color: 0x1b1b18 });
+    const goldMat = new THREE.MeshBasicMaterial({ color: 0xc8963e });
+    const nodeGeo = new THREE.SphereGeometry(0.04, 8, 8);
+    const goldNodeGeo = new THREE.SphereGeometry(0.06, 8, 8);
+
+    for (let i = 0; i < positions.count; i++) {
+        const x = positions.getX(i).toFixed(3);
+        const y = positions.getY(i).toFixed(3);
+        const z = positions.getZ(i).toFixed(3);
+        const key = x + ',' + y + ',' + z;
+        if (added.has(key)) continue;
+        added.add(key);
+
+        // A few golden accent nodes
+        const isGold = Math.random() < 0.08;
+        const node = new THREE.Mesh(isGold ? goldNodeGeo : nodeGeo, isGold ? goldMat : nodeMat);
+        node.position.set(parseFloat(x), parseFloat(y), parseFloat(z));
+        wireframe.add(node);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        wireframe.rotation.y += 0.001;
+        wireframe.rotation.x += 0.0003;
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+    });
+})();
 </script>
 </body>
 
