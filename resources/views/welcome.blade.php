@@ -362,16 +362,15 @@
             z-index: 4;
             width: 70px;
             height: 70px;
-            animation: iconSpin3D 20s linear infinite, iconFloat 5s ease-in-out infinite;
+            animation: iconSpin3D 20s linear infinite;
             filter: drop-shadow(0 10px 30px rgba(245,48,3,0.3));
         }
         @keyframes iconSpin3D {
-            0% { transform: translateX(-50%) rotateY(0deg); }
-            100% { transform: translateX(-50%) rotateY(360deg); }
-        }
-        @keyframes iconFloat {
-            0%,100% { margin-top: 0; }
-            50% { margin-top: -12px; }
+            0% { transform: translateX(-50%) rotateY(0deg) translateY(0); }
+            25% { transform: translateX(-50%) rotateY(90deg) translateY(-6px); }
+            50% { transform: translateX(-50%) rotateY(180deg) translateY(0); }
+            75% { transform: translateX(-50%) rotateY(270deg) translateY(6px); }
+            100% { transform: translateX(-50%) rotateY(360deg) translateY(0); }
         }
 
         /* 3D Wireframe Section */
@@ -395,16 +394,15 @@
             height: 90px;
             margin: 0 auto 1.5rem;
             display: block;
-            animation: iconSpin3D2 25s linear infinite, iconFloat2 6s ease-in-out infinite;
+            animation: iconSpin3D2 25s linear infinite;
             filter: drop-shadow(0 15px 40px rgba(245,48,3,0.25));
         }
         @keyframes iconSpin3D2 {
-            0% { transform: perspective(600px) rotateY(0deg); }
-            100% { transform: perspective(600px) rotateY(360deg); }
-        }
-        @keyframes iconFloat2 {
-            0%,100% { margin-top: 0; }
-            50% { margin-top: -15px; }
+            0% { transform: perspective(600px) rotateY(0deg) translateY(0); }
+            25% { transform: perspective(600px) rotateY(90deg) translateY(-8px); }
+            50% { transform: perspective(600px) rotateY(180deg) translateY(0); }
+            75% { transform: perspective(600px) rotateY(270deg) translateY(8px); }
+            100% { transform: perspective(600px) rotateY(360deg) translateY(0); }
         }
         .sec-3d-title {
             font-size: clamp(1.8rem, 3vw, 2.6rem);
@@ -1300,7 +1298,7 @@
 
     <hr class="divider">
 
-    <!-- 3D WIREFRAME SECTION -->
+    <!-- 3D ICON SECTION -->
     <section class="section-3d">
         <div class="section-3d-content">
             <img src="{{ asset('images/icon-512x512.png') }}" alt="Docum24" class="icon-3d-float">
