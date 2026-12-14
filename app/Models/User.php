@@ -23,6 +23,14 @@ class User extends Authenticatable implements MustVerifyEmail
     use TwoFactorAuthenticatable;
 
     /**
+     * Send the email verification notification (queued so registration is instant).
+     */
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new \App\Notifications\QueuedVerifyEmail);
+    }
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
