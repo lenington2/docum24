@@ -12,6 +12,7 @@ class LandingChatController extends Controller
     {
         $request->validate([
             'message'   => 'required|string|max:500',
+            'lang'      => 'nullable|string|in:it,en,es',
             'historial' => 'nullable|array|max:10',
         ]);
 
@@ -26,6 +27,7 @@ class LandingChatController extends Controller
         RateLimiter::hit($key, 60);
 
         $message   = $request->message;
+        $lang      = $request->lang ?? 'it';
         $historial = array_slice($request->historial ?? [], -6); // Keep last 6 messages
 
         $systemPrompt = "Sei Docu, l'assistente AI di Docum24 — una piattaforma di gestione documentale intelligente per professionisti e aziende italiane.
@@ -56,7 +58,8 @@ PIANI E PREZZI:
 - Pro: €29/mese — Progetti illimitati, 10 GB, 8M token AI, fino a 5 utenti
 
 REGOLE:
-- Rispondi SEMPRE in italiano (a meno che l'utente scriva in un'altra lingua)
+- Rispondi nella lingua indicata dal parametro 'lang': it=italiano, en=english, es=español
+- Se l'utente scrive in un'altra lingua, rispondi in quella lingua
 - Sii breve, amichevole e entusiasta ma professionale
 - Massimo 2-3 frasi per risposta
 - Quando appropriato, suggerisci di provare gratuitamente
@@ -66,7 +69,8 @@ REGOLE:
 
 FORMATO: rispondi con testo semplice (NO JSON, NO markdown complesso). Puoi usare emoji con moderazione.";
 
-        $historial[] = ['role' => 'user', 'content' => $message];
+        $langLabel = ['it'=>'italiano','en'=>'english','es'=>'español'][$lang] ?? 'italiano';
+        $historial[] = ['role' => 'user', 'content' => "[Lingua: $langLabel] $message"];
 
         try {
             $response = Http::withHeaders([

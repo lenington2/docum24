@@ -1668,6 +1668,39 @@
     </section>
 
     
+
+    <!-- CONTATTO -->
+    <section class="section" id="contatto" style="padding-bottom:2rem;">
+        <div class="sec-label" data-i18n="contactLabel">Contatto</div>
+        <h2 class="sec-title" data-i18n="contactTitle" style="margin-bottom:8px;">Parlaci del tuo progetto</h2>
+        <p class="sec-sub" data-i18n="contactSub">Hai domande? Scrivici e ti risponderemo entro 24 ore.</p>
+
+        <form id="contactForm" style="max-width:520px;margin:2rem auto 0;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <input type="text" name="name" required placeholder="Nome" data-i18n-placeholder="contactName"
+                    style="padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:'Instrument Sans',sans-serif;background:#fff;outline:none;transition:border-color .15s;"
+                    onfocus="this.style.borderColor='#F53003'" onblur="this.style.borderColor='var(--line)'">
+                <input type="email" name="email" required placeholder="Email" data-i18n-placeholder="contactEmail"
+                    style="padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:'Instrument Sans',sans-serif;background:#fff;outline:none;transition:border-color .15s;"
+                    onfocus="this.style.borderColor='#F53003'" onblur="this.style.borderColor='var(--line)'">
+            </div>
+            <input type="text" name="subject" required placeholder="Oggetto" data-i18n-placeholder="contactSubject"
+                style="padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:'Instrument Sans',sans-serif;background:#fff;outline:none;transition:border-color .15s;"
+                onfocus="this.style.borderColor='#F53003'" onblur="this.style.borderColor='var(--line)'">
+            <textarea name="message" required rows="4" placeholder="Il tuo messaggio..." data-i18n-placeholder="contactMessage"
+                style="padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:'Instrument Sans',sans-serif;background:#fff;outline:none;resize:vertical;transition:border-color .15s;"
+                onfocus="this.style.borderColor='#F53003'" onblur="this.style.borderColor='var(--line)'"></textarea>
+            <button type="submit" id="contactSubmitBtn" data-i18n="contactBtn"
+                style="background:#F53003;color:#fff;border:none;padding:12px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s;"
+                onmouseover="this.style.background='#d42a02'" onmouseout="this.style.background='#F53003'">
+                Invia messaggio
+            </button>
+            <div id="contactStatus" style="text-align:center;font-size:13px;display:none;"></div>
+        </form>
+    </section>
+
+    <hr class="divider">
+
     <!-- CTA BANNER -->
     <div class="cta-wrap">
         <div class="cta-banner">
@@ -1736,14 +1769,14 @@
             <div style="display:flex;gap:8px;align-items:flex-start;">
                 <img src="{{ asset('images/docu-support.png') }}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fef2f0;" alt="">
                 <div style="background:#fff;border:1px solid #f0ede9;border-radius:12px 12px 12px 4px;padding:10px 14px;font-size:13px;line-height:1.5;color:#1b1b18;max-width:85%;">
-                    Ciao! 👋 Sono <strong>Docu</strong>, l'assistente di Docum24.<br>Come posso aiutarti?
+                    <span data-i18n-chat="welcome">Ciao! 👋 Sono <strong>Docu</strong>, l'assistente di Docum24.<br>Come posso aiutarti?</span>
                 </div>
             </div>
         </div>
 
         <!-- Chat Input -->
         <div style="padding:12px;border-top:1px solid #f0ede9;display:flex;gap:8px;background:#fff;">
-            <input type="text" id="docuChatInput" placeholder="Scrivi un messaggio..."
+            <input type="text" id="docuChatInput" placeholder="Scrivi un messaggio..." data-i18n-placeholder="chatPlaceholder"
                 style="flex:1;border:1px solid #e3e3e0;border-radius:8px;padding:9px 12px;font-size:13px;
                 font-family:'Instrument Sans',sans-serif;outline:none;transition:border-color 0.15s;"
                 onfocus="this.style.borderColor='#F53003'" onblur="this.style.borderColor='#e3e3e0'"
@@ -1893,10 +1926,11 @@ function addDocuMessage(text, isUser) {
 
 function clearDocuChat() {
     var container = document.getElementById('docuChatMessages');
+    var wt = i18n[docuLang].chatWelcome;
     container.innerHTML = '<div style="display:flex;gap:8px;align-items:flex-start;">' +
         '<img src="/images/docu-support.png" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fef2f0;" alt="">' +
         '<div style="background:#fff;border:1px solid #f0ede9;border-radius:12px 12px 12px 4px;padding:10px 14px;font-size:13px;line-height:1.5;color:#1b1b18;max-width:85%;">' +
-        'Ciao! 👋 Sono <strong>Docu</strong>, l\'assistente di Docum24.<br>Come posso aiutarti?</div></div>';
+        ' + wt + '</div></div>';
     docuHistorial = [];
 }
 
@@ -1932,7 +1966,7 @@ function sendDocuChat() {
     fetch('/api/landing-chat', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify({message: message, historial: docuHistorial.slice(-6)})
+        body: JSON.stringify({message: message, historial: docuHistorial.slice(-6), lang: docuLang})
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
@@ -1954,6 +1988,19 @@ function sendDocuChat() {
 var docuLang = localStorage.getItem('docuLang') || 'it';
 var i18n = {
     it: {
+        contactLabel: 'Contatto',
+        contactTitle: 'Parlaci del tuo progetto',
+        contactSub: 'Hai domande? Scrivici e ti risponderemo entro 24 ore.',
+        contactName: 'Nome',
+        contactEmail: 'Email',
+        contactSubject: 'Oggetto',
+        contactMessage: 'Il tuo messaggio...',
+        contactBtn: 'Invia messaggio',
+        contactSuccess: 'Messaggio inviato! Ti risponderemo presto.',
+        contactError: 'Errore nell\'invio. Riprova.',
+        chatSend: 'Invia',
+        chatPlaceholder: 'Scrivi un messaggio...',
+        chatWelcome: 'Ciao! 👋 Sono <strong>Docu</strong>, l\'assistente di Docum24.<br>Come posso aiutarti?',
         heroTitle: 'I tuoi documenti,<br><em>gestiti dall\'AI.</em>',
         heroSub: 'Docum24 organizza tutta la documentazione della tua azienda, impara il tuo settore e diventa un esperto del tuo business. Accesso istantaneo, report automatici, collaborazione di team.',
         aiCallout: '<strong>Agenti AI specializzati per settore</strong> — Docum24 analizza il tipo di azienda e si configura automaticamente. Categorie, tipologie e flussi su misura. Si adatta a studi legali, agenzie, manifattura e molto altro.',
@@ -1971,6 +2018,19 @@ var i18n = {
         chatTooltip: 'Ciao! Come posso aiutarti?',
     },
     en: {
+        contactLabel: 'Contact',
+        contactTitle: 'Tell us about your project',
+        contactSub: 'Have questions? Write to us and we\'ll reply within 24 hours.',
+        contactName: 'Name',
+        contactEmail: 'Email',
+        contactSubject: 'Subject',
+        contactMessage: 'Your message...',
+        contactBtn: 'Send message',
+        contactSuccess: 'Message sent! We\'ll get back to you soon.',
+        contactError: 'Error sending. Please try again.',
+        chatSend: 'Send',
+        chatPlaceholder: 'Write a message...',
+        chatWelcome: 'Hi! 👋 I\'m <strong>Docu</strong>, the Docum24 assistant.<br>How can I help you?',
         heroTitle: 'Your documents,<br><em>managed by AI.</em>',
         heroSub: 'Docum24 organizes all your business documentation, learns your industry and becomes an expert for your business. Instant access, automated reports, team collaboration.',
         aiCallout: '<strong>AI agents specialized by industry</strong> — Docum24 analyzes your business type and configures itself automatically. Custom categories, typologies and workflows. Adapts to law firms, agencies, manufacturing and more.',
@@ -1988,6 +2048,19 @@ var i18n = {
         chatTooltip: 'Hi! How can I help you?',
     },
     es: {
+        contactLabel: 'Contacto',
+        contactTitle: 'Cuéntanos sobre tu proyecto',
+        contactSub: '¿Tienes preguntas? Escríbenos y te responderemos en 24 horas.',
+        contactName: 'Nombre',
+        contactEmail: 'Email',
+        contactSubject: 'Asunto',
+        contactMessage: 'Tu mensaje...',
+        contactBtn: 'Enviar mensaje',
+        contactSuccess: '¡Mensaje enviado! Te responderemos pronto.',
+        contactError: 'Error al enviar. Inténtalo de nuevo.',
+        chatSend: 'Enviar',
+        chatPlaceholder: 'Escribe un mensaje...',
+        chatWelcome: '¡Hola! 👋 Soy <strong>Docu</strong>, el asistente de Docum24.<br>¿Cómo puedo ayudarte?',
         heroTitle: 'Tus documentos,<br><em>gestionados por IA.</em>',
         heroSub: 'Docum24 organiza toda la documentación de tu empresa, aprende tu sector y se convierte en un experto de tu negocio. Acceso instantáneo, reportes automáticos, colaboración en equipo.',
         aiCallout: '<strong>Agentes IA especializados por sector</strong> — Docum24 analiza el tipo de empresa y se configura automáticamente. Categorías, tipologías y flujos a medida. Se adapta a bufetes, agencias, manufactura y mucho más.',
@@ -2025,6 +2098,17 @@ function switchLang(lang) {
     el = document.querySelector('[data-i18n="chatTooltip"]'); if(el) el.textContent = t.chatTooltip;
 
     document.querySelectorAll('[data-i18n="btnStart"]').forEach(function(e) { e.textContent = t.btnStart; });
+    el = document.querySelector('[data-i18n="chatSend"]'); if(el) el.textContent = t.chatSend;
+    el = document.querySelector('[data-i18n="contactLabel"]'); if(el) el.textContent = t.contactLabel;
+    el = document.querySelector('[data-i18n="contactTitle"]'); if(el) el.textContent = t.contactTitle;
+    el = document.querySelector('[data-i18n="contactSub"]'); if(el) el.textContent = t.contactSub;
+    el = document.querySelector('[data-i18n="contactBtn"]'); if(el) el.textContent = t.contactBtn;
+    el = document.querySelector('[data-i18n-chat="welcome"]'); if(el) el.innerHTML = t.chatWelcome;
+    // Placeholders
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(e) {
+        var key = e.getAttribute('data-i18n-placeholder');
+        if (t[key]) e.placeholder = t[key];
+    });
     el = document.querySelector('[data-i18n="btnPlans"]'); if(el) el.textContent = t.btnPlans;
     el = document.querySelector('[data-i18n="accedi"]'); if(el) el.textContent = t.accedi;
     el = document.querySelector('[data-i18n="ctaTitle"]'); if(el) el.innerHTML = t.ctaTitle;
@@ -2035,6 +2119,49 @@ function switchLang(lang) {
 // Apply saved language on load
 document.addEventListener('DOMContentLoaded', function() {
     if (docuLang !== 'it') switchLang(docuLang);
+});
+</script>
+
+
+<!-- Contact Form -->
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = this;
+    var btn = document.getElementById('contactSubmitBtn');
+    var status = document.getElementById('contactStatus');
+    var t = i18n[docuLang];
+    btn.disabled = true;
+    btn.textContent = '...';
+    status.style.display = 'none';
+
+    fetch('/api/contact', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({
+            name: form.name.value,
+            email: form.email.value,
+            subject: form.subject.value,
+            message: form.message.value,
+            lang: docuLang
+        })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        status.style.display = 'block';
+        status.style.color = '#10b981';
+        status.textContent = t.contactSuccess;
+        form.reset();
+    })
+    .catch(function() {
+        status.style.display = 'block';
+        status.style.color = '#ef4444';
+        status.textContent = t.contactError;
+    })
+    .finally(function() {
+        btn.disabled = false;
+        btn.textContent = t.contactBtn;
+    });
 });
 </script>
 

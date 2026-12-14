@@ -34,6 +34,7 @@ Route::post('/auth/{provider}/token', [\App\Http\Controllers\Api\SocialAuthContr
 
 // Landing chatbot (público, rate limited)
 Route::post("/landing-chat", [\App\Http\Controllers\LandingChatController::class, "send"]);
+Route::post("/contact", [\App\Http\Controllers\ContactFormController::class, "send"]);
 
 // ─── Protegidas con Sanctum ────────────────────
 
