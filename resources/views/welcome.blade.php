@@ -1660,6 +1660,50 @@
         <img src="{{ asset('images/docu-support.png') }}" alt="Chatta con Docu" class="docu-fab-img">
     </div>
 
+
+    <!-- Docu Chat Modal -->
+    <div id="docuChatModal" style="display:none;position:fixed;bottom:110px;right:24px;width:360px;max-height:500px;
+        background:#fff;border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,0.15);z-index:160;
+        display:none;flex-direction:column;overflow:hidden;font-family:'Instrument Sans',sans-serif;">
+
+        <!-- Chat Header -->
+        <div style="background:linear-gradient(135deg,#F53003,#e02a00);padding:14px 16px;display:flex;align-items:center;gap:10px;">
+            <img src="{{ asset('images/docu-support.png') }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff;" alt="">
+            <div style="flex:1;">
+                <div style="color:#fff;font-weight:600;font-size:14px;">Docu — Assistente AI</div>
+                <div style="color:rgba(255,255,255,0.7);font-size:11px;display:flex;align-items:center;gap:4px;">
+                    <span style="width:6px;height:6px;background:#4ade80;border-radius:50;display:inline-block;"></span> Online
+                </div>
+            </div>
+            <button onclick="toggleDocuChat()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:20px;padding:4px;">✕</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="docuChatMessages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:340px;background:#faf9f7;">
+            <!-- Welcome message -->
+            <div style="display:flex;gap:8px;align-items:flex-start;">
+                <img src="{{ asset('images/docu-support.png') }}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fef2f0;" alt="">
+                <div style="background:#fff;border:1px solid #f0ede9;border-radius:12px 12px 12px 4px;padding:10px 14px;font-size:13px;line-height:1.5;color:#1b1b18;max-width:85%;">
+                    Ciao! 👋 Sono <strong>Docu</strong>, l'assistente di Docum24.<br>Come posso aiutarti?
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div style="padding:12px;border-top:1px solid #f0ede9;display:flex;gap:8px;background:#fff;">
+            <input type="text" id="docuChatInput" placeholder="Scrivi un messaggio..."
+                style="flex:1;border:1px solid #e3e3e0;border-radius:8px;padding:9px 12px;font-size:13px;
+                font-family:'Instrument Sans',sans-serif;outline:none;transition:border-color 0.15s;"
+                onfocus="this.style.borderColor='#F53003'" onblur="this.style.borderColor='#e3e3e0'"
+                onkeydown="if(event.key==='Enter')sendDocuChat()">
+            <button onclick="sendDocuChat()" style="background:#F53003;color:#fff;border:none;border-radius:8px;
+                padding:9px 14px;cursor:pointer;font-size:13px;font-weight:500;font-family:'Instrument Sans',sans-serif;
+                transition:background 0.15s;" onmouseover="this.style.background='#d42a02'" onmouseout="this.style.background='#F53003'">
+                Invia
+            </button>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer>
         <div style="display:flex;align-items:center;gap:.5rem;">
@@ -1749,6 +1793,78 @@ if (!localStorage.getItem('cookie_ok')) {
     function bk(){w.classList.remove('is-blinking');void w.offsetWidth;w.classList.add('is-blinking');setTimeout(bk,3000+Math.random()*1000);}
     setTimeout(bk,2500);
 })();
+</script>
+
+
+<!-- Docu Landing Chat -->
+<script>
+var docuChatOpen = false;
+var docuHistorial = [];
+
+function toggleDocuChat() {
+    var modal = document.getElementById('docuChatModal');
+    docuChatOpen = !docuChatOpen;
+    modal.style.display = docuChatOpen ? 'flex' : 'none';
+    if (docuChatOpen) {
+        document.getElementById('docuChatInput').focus();
+    }
+}
+
+function addDocuMessage(text, isUser) {
+    var container = document.getElementById('docuChatMessages');
+    var wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display:flex;gap:8px;align-items:flex-start;' + (isUser ? 'flex-direction:row-reverse;' : '');
+
+    if (!isUser) {
+        var avatar = document.createElement('img');
+        avatar.src = '/images/docu-support.png';
+        avatar.style.cssText = 'width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fef2f0;';
+        wrapper.appendChild(avatar);
+    }
+
+    var bubble = document.createElement('div');
+    bubble.style.cssText = isUser
+        ? 'background:#F53003;color:#fff;border-radius:12px 12px 4px 12px;padding:10px 14px;font-size:13px;line-height:1.5;max-width:85%;'
+        : 'background:#fff;border:1px solid #f0ede9;border-radius:12px 12px 12px 4px;padding:10px 14px;font-size:13px;line-height:1.5;color:#1b1b18;max-width:85%;';
+    bubble.textContent = text;
+    wrapper.appendChild(bubble);
+
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+    return bubble;
+}
+
+function sendDocuChat() {
+    var input = document.getElementById('docuChatInput');
+    var message = input.value.trim();
+    if (!message) return;
+
+    input.value = '';
+    addDocuMessage(message, true);
+    docuHistorial.push({role: 'user', content: message});
+
+    // Typing indicator
+    var typing = addDocuMessage('...', false);
+    typing.style.opacity = '0.5';
+    typing.style.animation = 'pulse 1s infinite';
+
+    fetch('/api/landing-chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({message: message, historial: docuHistorial.slice(-6)})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        typing.parentElement.remove();
+        var response = data.response || 'Mi dispiace, riprova tra un momento.';
+        addDocuMessage(response, false);
+        docuHistorial.push({role: 'assistant', content: response});
+    })
+    .catch(function() {
+        typing.parentElement.remove();
+        addDocuMessage('Errore di connessione. Riprova!', false);
+    });
+}
 </script>
 
 </body>

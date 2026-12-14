@@ -32,6 +32,9 @@ Route::get('/connections/gmail/callback', [ConnectionController::class, 'callbac
 Route::post('/auth/{provider}/token', [\App\Http\Controllers\Api\SocialAuthController::class, 'tokenLogin']);
 
 
+// Landing chatbot (público, rate limited)
+Route::post("/landing-chat", [\App\Http\Controllers\LandingChatController::class, "send"]);
+
 // ─── Protegidas con Sanctum ────────────────────
 
 // Condivisione - accesso esterno (no auth, solo token)
