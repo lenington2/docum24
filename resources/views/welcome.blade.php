@@ -1217,6 +1217,12 @@
         <!-- VISUAL -->
         <div class="hero-visual-wrap fu3">
             <img src="{{ asset('images/icon-512x512.png') }}" alt="" class="hero-icon-3d">
+            <!-- Docu Waving -->
+            <div class="hero-mascot-wave">
+                <img src="{{ asset('images/docu-wave-body.png') }}" class="hw-layer" draggable="false" alt="">
+                <img src="{{ asset('images/docu-wave-arm-right.png') }}" class="hw-layer hw-overlay hw-arm-right" draggable="false" alt="">
+                <img src="{{ asset('images/docu-wave-arm-left.png') }}" class="hw-layer hw-overlay hw-arm-left" draggable="false" alt="">
+            </div>
             <div class="hero-glow"></div>
             
             <!-- Floating stats -->
