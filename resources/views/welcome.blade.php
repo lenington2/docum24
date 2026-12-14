@@ -1924,6 +1924,29 @@ function addDocuMessage(text, isUser) {
     return bubble;
 }
 
+function typeDocuMessage(text) {
+    var bubble = addDocuMessage('', false);
+    var container = document.getElementById('docuChatMessages');
+    var i = 0;
+    var speed = 12; // ms per character — faster than normal
+    // Render HTML (like <strong>, <br>) progressively by using a plain-text clone
+    var plain = text.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
+    function step() {
+        if (i < plain.length) {
+            // Type 2 chars at a time for extra speed
+            i = Math.min(i + 2, plain.length);
+            bubble.textContent = plain.substring(0, i);
+            container.scrollTop = container.scrollHeight;
+            setTimeout(step, speed);
+        } else {
+            // Final: render full HTML (bold, line breaks)
+            bubble.innerHTML = text;
+            container.scrollTop = container.scrollHeight;
+        }
+    }
+    step();
+}
+
 function clearDocuChat() {
     var container = document.getElementById('docuChatMessages');
     var wt = i18n[docuLang].chatWelcome;
@@ -1972,7 +1995,7 @@ function sendDocuChat() {
     .then(function(data) {
         typing.parentElement.remove();
         var response = data.response || 'Mi dispiace, riprova tra un momento.';
-        addDocuMessage(response, false);
+        typeDocuMessage(response);
         docuHistorial.push({role: 'assistant', content: response});
     })
     .catch(function() {
