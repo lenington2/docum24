@@ -1654,7 +1654,7 @@
 
 
     <!-- Docu Support Floating Button -->
-    <div class="docu-fab" id="docuFab" onclick="window.location.href='https://app.docum24.com'">
+    <div class="docu-fab" id="docuFab" onclick="toggleDocuChat()">
         <div class="docu-fab-tooltip">Ciao! Come posso aiutarti?</div>
         <div class="docu-fab-pulse"></div>
         <img src="{{ asset('images/docu-support.png') }}" alt="Chatta con Docu" class="docu-fab-img">
