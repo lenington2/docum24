@@ -43,6 +43,29 @@
             overflow-x: hidden;
         }
 
+
+        /* Language Switcher */
+        .lang-switch {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-right: 8px;
+        }
+        .lang-btn {
+            width: 26px; height: 20px;
+            border-radius: 3px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.15s;
+            overflow: hidden;
+            padding: 0;
+            background: none;
+            line-height: 0;
+        }
+        .lang-btn:hover { transform: scale(1.1); }
+        .lang-btn.active { border-color: var(--red); transform: scale(1.1); }
+        .lang-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
         /* NAV */
         nav.topbar {
             position: fixed;
@@ -1213,8 +1236,21 @@
                 @auth
                     <a href="{{ url('/dashboard') }}">Dashboard</a>
                 @else
+
+                <!-- Language Switcher -->
+                <div class="lang-switch">
+                    <button class="lang-btn active" onclick="switchLang('it')" title="Italiano">
+                        <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg"><rect width="12" height="24" fill="#009246"/><rect x="12" width="12" height="24" fill="#fff"/><rect x="24" width="12" height="24" fill="#CE2B37"/></svg>
+                    </button>
+                    <button class="lang-btn" onclick="switchLang('en')" title="English">
+                        <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="24" fill="#012169"/><path d="M0 0l36 24M36 0L0 24" stroke="#fff" stroke-width="4"/><path d="M0 0l36 24M36 0L0 24" stroke="#C8102E" stroke-width="2.5"/><path d="M18 0v24M0 12h36" stroke="#fff" stroke-width="6"/><path d="M18 0v24M0 12h36" stroke="#C8102E" stroke-width="3.5"/></svg>
+                    </button>
+                    <button class="lang-btn" onclick="switchLang('es')" title="Español">
+                        <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="6" fill="#AA151B"/><rect y="6" width="36" height="12" fill="#F1BF00"/><rect y="18" width="36" height="6" fill="#AA151B"/></svg>
+                    </button>
+                </div>
                     <a href="https://app.docum24.com/login" style="background:#F53003;color:#fff;border:none;padding:8px 20px;border-radius:6px;
-        font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'Instrument Sans',sans-serif;">Accedi</a>
+        font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'Instrument Sans',sans-serif;" data-i18n="accedi">Accedi</a>
                     @if (Route::has('register'))
                         <a href="{{ route('register') }}" class="pill">Inizia gratis</a>
                     @endif
@@ -1233,8 +1269,8 @@
             <div class="badge fu" style="margin-left:8px;background:#1b1b18;color:#fff;border-color:#1b1b18;">
                 <span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle;">construction</span> <strong>Beta - Versione 1.3</strong>
             </div>
-            <h1 class="fu2">I tuoi documenti,<br><em>gestiti dall'AI.</em></h1>
-            <p class="hero-sub fu3">Docum24 organizza tutta la documentazione della tua azienda, impara il tuo
+            <h1 class="fu2" data-i18n="heroTitle">I tuoi documenti,<br><em>gestiti dall'AI.</em></h1>
+            <p class="hero-sub fu3" data-i18n="heroSub">Docum24 organizza tutta la documentazione della tua azienda, impara il tuo
                 settore e diventa un esperto del tuo business. Accesso istantaneo, report automatici, collaborazione
                 di team.</p>
 
@@ -1245,7 +1281,7 @@
                         <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.42 1.42M11.53 11.53l1.42 1.42" />
                     </svg>
                 </div>
-                <div class="ai-callout-text">
+                <div class="ai-callout-text" data-i18n="aiCallout">
                     <strong>Agenti AI specializzati per settore</strong> — Docum24 analizza il tipo di azienda e si
                     configura automaticamente. Categorie, tipologie e flussi su misura. Si adatta a studi legali,
                     agenzie, manifattura e molto altro.
@@ -1254,9 +1290,9 @@
 
             <div class="hero-actions fu5">
                 @if (Route::has('register'))
-                    <a href="{{ route('register') }}" class="btn btn-dark">Inizia gratis</a>
+                    <a href="{{ route('register') }}" class="btn btn-dark" data-i18n="btnStart">Inizia gratis</a>
                 @endif
-                <a href="#piani" class="btn btn-ghost">Vedi i piani</a>
+                <a href="#piani" class="btn btn-ghost" data-i18n="btnPlans">Vedi i piani</a>
             </div>
         </div>
 
@@ -1411,8 +1447,8 @@
                 </div>
                 <div class="docum24-shadow"></div>
             </div>
-            <h2 class="sec-3d-title">La tua azienda,<br><em>potenziata dall'AI.</em></h2>
-            <p class="sec-3d-sub">Ciao! Sono Docu, il tuo assistente documentale.</p>
+            <h2 class="sec-3d-title" data-i18n="mascotTitle">La tua azienda,<br><em>potenziata dall'AI.</em></h2>
+            <p class="sec-3d-sub" data-i18n="mascotSub">Ciao! Sono Docu, il tuo assistente documentale.</p>
         </div>
     </section>
 
@@ -1636,8 +1672,8 @@
     <div class="cta-wrap">
         <div class="cta-banner">
             <div>
-                <h2>Pronto a trasformare<br><em>la tua gestione documentale?</em></h2>
-                <p>Crea il tuo account in meno di 2 minuti. Nessuna carta di credito richiesta.</p>
+                <h2 data-i18n="ctaTitle">Pronto a trasformare<br><em>la tua gestione documentale?</em></h2>
+                <p data-i18n="ctaSub">Crea il tuo account in meno di 2 minuti. Nessuna carta di credito richiesta.</p>
             </div>
 
             @if (Route::has('register'))
@@ -1645,7 +1681,7 @@
                     <img src="{{ asset('images/logo-ligth.png') }}" 
                         alt="Docum24" 
                         style="height:50px;">
-                    <a href="{{ route('register') }}" class="btn-white">Inizia gratis →</a>
+                    <a href="{{ route('register') }}" class="btn-white" data-i18n="ctaBtn">Inizia gratis →</a>
                 </div>
             @endif
         </div>
@@ -1655,7 +1691,7 @@
 
     <!-- Docu Support Floating Button -->
     <div class="docu-fab" id="docuFab" onclick="toggleDocuChat()">
-        <div class="docu-fab-tooltip">Ciao! Come posso aiutarti?</div>
+        <div class="docu-fab-tooltip" data-i18n="chatTooltip">Ciao! Come posso aiutarti?</div>
         <div class="docu-fab-pulse"></div>
         <img src="{{ asset('images/docu-support.png') }}" alt="Chatta con Docu" class="docu-fab-img">
     </div>
@@ -1910,6 +1946,96 @@ function sendDocuChat() {
         addDocuMessage('Errore di connessione. Riprova!', false);
     });
 }
+</script>
+
+
+<!-- Language Switcher -->
+<script>
+var docuLang = localStorage.getItem('docuLang') || 'it';
+var i18n = {
+    it: {
+        heroTitle: 'I tuoi documenti,<br><em>gestiti dall\'AI.</em>',
+        heroSub: 'Docum24 organizza tutta la documentazione della tua azienda, impara il tuo settore e diventa un esperto del tuo business. Accesso istantaneo, report automatici, collaborazione di team.',
+        aiCallout: '<strong>Agenti AI specializzati per settore</strong> — Docum24 analizza il tipo di azienda e si configura automaticamente. Categorie, tipologie e flussi su misura. Si adatta a studi legali, agenzie, manifattura e molto altro.',
+        btnStart: 'Inizia gratis',
+        btnPlans: 'Vedi i piani',
+        accedi: 'Accedi',
+        secAiTitle: 'Un sistema che impara il tuo business',
+        secAiSub: 'Docum24 non è un semplice archivio. Si adatta al tuo settore, capisce i tuoi documenti e ti assiste come un esperto interno sempre disponibile.',
+        mascotTitle: 'La tua azienda,<br><em>potenziata dall\'AI.</em>',
+        mascotSub: 'Ciao! Sono Docu, il tuo assistente documentale.',
+        secStructTitle: 'Tutto al suo posto',
+        ctaTitle: 'Pronto a trasformare<br><em>la tua gestione documentale?</em>',
+        ctaSub: 'Crea il tuo account in meno di 2 minuti. Nessuna carta di credito richiesta.',
+        ctaBtn: 'Inizia gratis →',
+        chatTooltip: 'Ciao! Come posso aiutarti?',
+    },
+    en: {
+        heroTitle: 'Your documents,<br><em>managed by AI.</em>',
+        heroSub: 'Docum24 organizes all your business documentation, learns your industry and becomes an expert for your business. Instant access, automated reports, team collaboration.',
+        aiCallout: '<strong>AI agents specialized by industry</strong> — Docum24 analyzes your business type and configures itself automatically. Custom categories, typologies and workflows. Adapts to law firms, agencies, manufacturing and more.',
+        btnStart: 'Start free',
+        btnPlans: 'See plans',
+        accedi: 'Sign in',
+        secAiTitle: 'A system that learns your business',
+        secAiSub: 'Docum24 is not a simple archive. It adapts to your industry, understands your documents and assists you like an always-available expert.',
+        mascotTitle: 'Your business,<br><em>powered by AI.</em>',
+        mascotSub: 'Hi! I\'m Docu, your document assistant.',
+        secStructTitle: 'Everything in its place',
+        ctaTitle: 'Ready to transform<br><em>your document management?</em>',
+        ctaSub: 'Create your account in less than 2 minutes. No credit card required.',
+        ctaBtn: 'Start free →',
+        chatTooltip: 'Hi! How can I help you?',
+    },
+    es: {
+        heroTitle: 'Tus documentos,<br><em>gestionados por IA.</em>',
+        heroSub: 'Docum24 organiza toda la documentación de tu empresa, aprende tu sector y se convierte en un experto de tu negocio. Acceso instantáneo, reportes automáticos, colaboración en equipo.',
+        aiCallout: '<strong>Agentes IA especializados por sector</strong> — Docum24 analiza el tipo de empresa y se configura automáticamente. Categorías, tipologías y flujos a medida. Se adapta a bufetes, agencias, manufactura y mucho más.',
+        btnStart: 'Empezar gratis',
+        btnPlans: 'Ver planes',
+        accedi: 'Acceder',
+        secAiTitle: 'Un sistema que aprende tu negocio',
+        secAiSub: 'Docum24 no es un simple archivo. Se adapta a tu sector, entiende tus documentos y te asiste como un experto interno siempre disponible.',
+        mascotTitle: 'Tu empresa,<br><em>potenciada por IA.</em>',
+        mascotSub: '¡Hola! Soy Docu, tu asistente documental.',
+        secStructTitle: 'Todo en su lugar',
+        ctaTitle: 'Listo para transformar<br><em>tu gestión documental?</em>',
+        ctaSub: 'Crea tu cuenta en menos de 2 minutos. Sin tarjeta de crédito.',
+        ctaBtn: 'Empezar gratis →',
+        chatTooltip: '¡Hola! ¿Cómo puedo ayudarte?',
+    }
+};
+
+function switchLang(lang) {
+    docuLang = lang;
+    localStorage.setItem('docuLang', lang);
+    var t = i18n[lang];
+
+    // Update flag active state
+    document.querySelectorAll('.lang-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelector('.lang-btn[onclick*="' + lang + '"]').classList.add('active');
+
+    // Update translatable elements
+    var el;
+    el = document.querySelector('[data-i18n="heroTitle"]'); if(el) el.innerHTML = t.heroTitle;
+    el = document.querySelector('[data-i18n="heroSub"]'); if(el) el.textContent = t.heroSub;
+    el = document.querySelector('[data-i18n="aiCallout"]'); if(el) el.innerHTML = t.aiCallout;
+    el = document.querySelector('[data-i18n="mascotTitle"]'); if(el) el.innerHTML = t.mascotTitle;
+    el = document.querySelector('[data-i18n="mascotSub"]'); if(el) el.textContent = t.mascotSub;
+    el = document.querySelector('[data-i18n="chatTooltip"]'); if(el) el.textContent = t.chatTooltip;
+
+    document.querySelectorAll('[data-i18n="btnStart"]').forEach(function(e) { e.textContent = t.btnStart; });
+    el = document.querySelector('[data-i18n="btnPlans"]'); if(el) el.textContent = t.btnPlans;
+    el = document.querySelector('[data-i18n="accedi"]'); if(el) el.textContent = t.accedi;
+    el = document.querySelector('[data-i18n="ctaTitle"]'); if(el) el.innerHTML = t.ctaTitle;
+    el = document.querySelector('[data-i18n="ctaSub"]'); if(el) el.textContent = t.ctaSub;
+    el = document.querySelector('[data-i18n="ctaBtn"]'); if(el) el.textContent = t.ctaBtn;
+}
+
+// Apply saved language on load
+document.addEventListener('DOMContentLoaded', function() {
+    if (docuLang !== 'it') switchLang(docuLang);
+});
 </script>
 
 </body>
