@@ -1828,7 +1828,7 @@
                 animateCounter(el, data.count);
             })
             .catch(() => {
-                document.getElementById('hero-doc-counter')?.textContent = '—';
+                var hdc = document.getElementById('hero-doc-counter'); if(hdc) hdc.textContent = '—';
             });
     </script>
     @include('partials.modal-styles')
@@ -1930,7 +1930,7 @@ function clearDocuChat() {
     container.innerHTML = '<div style="display:flex;gap:8px;align-items:flex-start;">' +
         '<img src="/images/docu-support.png" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fef2f0;" alt="">' +
         '<div style="background:#fff;border:1px solid #f0ede9;border-radius:12px 12px 12px 4px;padding:10px 14px;font-size:13px;line-height:1.5;color:#1b1b18;max-width:85%;">' +
-        ' + wt + '</div></div>';
+        wt + '</div></div>';
     docuHistorial = [];
 }
 
