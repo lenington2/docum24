@@ -19,7 +19,8 @@ class SupportChatController extends Controller
         $message  = $request->message;
         $historial = $request->historial ?? [];
 
-        $systemPrompt = "Sei l'assistente di supporto di Docum24, un'app di gestione documentale con AI.
+        $lang = $request->input('lang', $user->lang ?? 'it');
+        $systemPrompt = \App\Support\LangInstruction::for($lang) . "\n\nSei l'assistente di supporto di Docum24, un'app di gestione documentale con AI.
 
 Il tuo compito è aiutare l'utente {$user->name} a usare l'app in modo semplice e diretto.
 
@@ -70,7 +71,7 @@ FORMATO:
 {
   \"response\": \"risposta nella lingua dell\'utente\",
   \"action\": \"nome_azione o nessuna\"
-}" . \App\Support\LangInstruction::for($request->input('lang', $user->lang ?? 'it'));
+}" . \App\Support\LangInstruction::for($lang);
 
         $historial[] = ['role' => 'user', 'content' => $message];
 
