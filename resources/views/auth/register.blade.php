@@ -73,9 +73,9 @@
         /* Register mascot */
         .reg-mascot {
             position: absolute;
-            bottom: 24px;
-            right: 24px;
-            width: 180px;
+            top: 30px;
+            right: 40px;
+            width: 240px;
             z-index: 2;
             pointer-events: none;
             animation: regMascotFloat 3.5s ease-in-out infinite;
@@ -86,7 +86,7 @@
             0%, 100% { transform: translateY(0) rotate(0deg); }
             50% { transform: translateY(-14px) rotate(-2deg); }
         }
-        @media (max-width: 1100px) { .reg-mascot { width: 140px; } }
+        @media (max-width: 1100px) { .reg-mascot { width: 180px; top: 20px; right: 20px; } }
         @media (prefers-reduced-motion: reduce) { .reg-mascot { animation: none; } }
 
         .left-badge {
