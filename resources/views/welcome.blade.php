@@ -1675,7 +1675,23 @@
                     <span style="width:6px;height:6px;background:#4ade80;border-radius:50;display:inline-block;"></span> Online
                 </div>
             </div>
-            <button onclick="toggleDocuChat()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:20px;padding:4px;">✕</button>
+            <div style="display:flex;gap:4px;">
+                <button onclick="clearDocuChat()" title="Cronologia" style="background:rgba(255,255,255,0.15);border:none;color:#fff;cursor:pointer;width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </button>
+                <button onclick="clearDocuChat()" title="Pulisci chat" style="background:rgba(255,255,255,0.15);border:none;color:#fff;cursor:pointer;width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+                <button onclick="toggleDocuChatSize()" title="Espandi" style="background:rgba(255,255,255,0.15);border:none;color:#fff;cursor:pointer;width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <button onclick="minimizeDocuChat()" title="Minimizza" style="background:rgba(255,255,255,0.15);border:none;color:#fff;cursor:pointer;width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button onclick="toggleDocuChat()" title="Chiudi" style="background:rgba(255,255,255,0.15);border:none;color:#fff;cursor:pointer;width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
         </div>
 
         <!-- Chat Messages -->
@@ -1701,6 +1717,11 @@
                 transition:background 0.15s;" onmouseover="this.style.background='#d42a02'" onmouseout="this.style.background='#F53003'">
                 Invia
             </button>
+        </div>
+
+        <!-- Footer -->
+        <div style="padding:6px 12px;background:#faf9f7;border-top:1px solid #f0ede9;text-align:center;">
+            <span style="font-size:10px;color:#a8a7a3;">Powered by <strong style="color:#706f6c;">Docum24 AI</strong> · <a href="https://leningtonweb.com" target="_blank" style="color:#F53003;text-decoration:none;">LeningtonWeb</a></span>
         </div>
     </div>
 
@@ -1832,6 +1853,30 @@ function addDocuMessage(text, isUser) {
     container.appendChild(wrapper);
     container.scrollTop = container.scrollHeight;
     return bubble;
+}
+
+function clearDocuChat() {
+    var container = document.getElementById('docuChatMessages');
+    container.innerHTML = '<div style="display:flex;gap:8px;align-items:flex-start;">' +
+        '<img src="/images/docu-support.png" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fef2f0;" alt="">' +
+        '<div style="background:#fff;border:1px solid #f0ede9;border-radius:12px 12px 12px 4px;padding:10px 14px;font-size:13px;line-height:1.5;color:#1b1b18;max-width:85%;">' +
+        'Ciao! 👋 Sono <strong>Docu</strong>, l\'assistente di Docum24.<br>Come posso aiutarti?</div></div>';
+    docuHistorial = [];
+}
+
+function toggleDocuChatSize() {
+    var modal = document.getElementById('docuChatModal');
+    if (modal.style.width === '360px' || !modal.style.width || modal.style.width === '') {
+        modal.style.width = '500px';
+        modal.style.maxHeight = '600px';
+    } else {
+        modal.style.width = '360px';
+        modal.style.maxHeight = '500px';
+    }
+}
+
+function minimizeDocuChat() {
+    toggleDocuChat();
 }
 
 function sendDocuChat() {
