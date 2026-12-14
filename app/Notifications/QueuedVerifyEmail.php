@@ -3,16 +3,12 @@
 namespace App\Notifications;
 
 use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 
-class QueuedVerifyEmail extends VerifyEmail implements ShouldQueue
+class QueuedVerifyEmail extends VerifyEmail
 {
-    use Queueable;
-
     /**
-     * Build the branded verification email.
+     * Build the branded verification email (sent synchronously — SMTP is fast).
      */
     public function toMail($notifiable): MailMessage
     {
