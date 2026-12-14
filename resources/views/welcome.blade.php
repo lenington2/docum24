@@ -397,7 +397,7 @@
         .docum24-eye { position: absolute; z-index: 3; top: 33%; width: 11.2%; aspect-ratio: 1/1.15; border-radius: 50%; overflow: hidden; pointer-events: none; }
         .docum24-eye--left { left: 38.2%; }
         .docum24-eye--right { left: 59.0%; }
-        .docum24-pupil { position: absolute; top: 22%; left: 22%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.35) 18%, rgba(20,10,10,0.38) 22%, rgba(15,5,5,0.48) 100%); transition: transform 0.08s ease-out; will-change: transform; }
+        .docum24-pupil { position: absolute; top: 22%; left: 22%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 30%, transparent 60%); transition: transform 0.08s ease-out; will-change: transform; }
         .docum24-eyelid { position: absolute; inset: -4%; background: radial-gradient(circle at 50% 30%, #ff4d24 0%, var(--body-color) 75%); border-radius: 50%; transform-origin: top center; transform: scaleY(0); opacity: 0; will-change: transform, opacity; }
         .docum24-mascot-widget.is-blinking .docum24-eyelid { animation: docum24-blink 0.24s cubic-bezier(0.4,0,0.2,1) forwards; }
         /* Shadow */
