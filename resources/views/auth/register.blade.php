@@ -375,6 +375,7 @@
             <form method="POST" action="{{ route('register') }}" id="register-form" class="fade-up" novalidate>
                 @csrf
                 <input type="hidden" name="selected_plan" value="{{ request('plan') }}">
+                <input type="hidden" name="lang" id="reg_lang" value="it">
                 <input type="text" name="website" style="display:none !important" tabindex="-1" autocomplete="off" value="">
 
                 <div class="field">
@@ -609,6 +610,7 @@
         window.regSwitchLang = function(l) {
             lang = l;
             localStorage.setItem('docuLang', l);
+            var lf = document.getElementById('reg_lang'); if(lf) lf.value = l;
             var t = T[l];
             document.documentElement.lang = l;
             if (t.title) document.title = t.title;
@@ -629,6 +631,7 @@
             });
         };
 
+        var lf0 = document.getElementById('reg_lang'); if(lf0) lf0.value = lang;
         if (lang !== 'it') regSwitchLang(lang);
     })();
     </script>

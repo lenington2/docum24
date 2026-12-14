@@ -53,6 +53,7 @@ class CreateNewUser implements CreatesNewUsers
             'password'      => $this->passwordRules(),
             'business_type' => ['nullable', 'string', 'max:255'],
             'ai_prompt'     => ['nullable', 'string'],
+            'lang'          => ['nullable', 'string', 'in:it,en,es'],
             'terms'         => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
 
@@ -62,6 +63,7 @@ class CreateNewUser implements CreatesNewUsers
             'password'      => Hash::make($input['password']),
             'business_type' => $input['business_type'] ?? null,
             'ai_prompt'     => $input['ai_prompt'] ?? null,
+            'lang'          => in_array($input['lang'] ?? 'it', ['it','en','es']) ? ($input['lang'] ?? 'it') : 'it',
         ]);
 
         // Crear Trial siempre
