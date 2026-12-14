@@ -67,8 +67,27 @@
         .left-panel {
             background: var(--brand-dark); color: #fff; padding: 4rem 3.5rem;
             display: flex; flex-direction: column; justify-content: center;
-            position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto;
+            position: sticky; top: 60px; height: calc(100vh - 60px); overflow: hidden;
         }
+
+        /* Register mascot */
+        .reg-mascot {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            width: 180px;
+            z-index: 2;
+            pointer-events: none;
+            animation: regMascotFloat 3.5s ease-in-out infinite;
+            filter: drop-shadow(0 16px 30px rgba(0,0,0,0.35));
+        }
+        .reg-mascot img { width: 100%; height: auto; display: block; }
+        @keyframes regMascotFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(-2deg); }
+        }
+        @media (max-width: 1100px) { .reg-mascot { width: 140px; } }
+        @media (prefers-reduced-motion: reduce) { .reg-mascot { animation: none; } }
 
         .left-badge {
             display: inline-flex; align-items: center; gap: .5rem; align-self: flex-start;
@@ -235,6 +254,9 @@
 
         <!-- LEFT PANEL -->
         <div class="left-panel">
+            <div class="reg-mascot">
+                <img src="{{ asset('images/docu-register.png') }}" alt="Docu" draggable="false">
+            </div>
             <div class="left-badge">
                 <span class="left-dot"></span>
                 @if (request('plan') && request('plan') !== 'Trial')
