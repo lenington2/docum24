@@ -6,7 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Proyecto extends Model
 {
-    protected $fillable = ['user_id', 'nombre', 'descripcion'];
+    protected $fillable = ['user_id', 'nombre', 'descripcion', 'is_private'];
+
+    protected $casts = [
+        'is_private' => 'boolean',
+    ];
 
     public function user()
     {

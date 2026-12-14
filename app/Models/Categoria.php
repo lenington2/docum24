@@ -6,7 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Categoria extends Model
 {
-    protected $fillable = ['proyecto_id', 'nombre'];
+    protected $fillable = ['proyecto_id', 'nombre', 'is_private'];
+
+    protected $casts = [
+        'is_private' => 'boolean',
+    ];
 
     public function proyecto()
     {

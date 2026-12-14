@@ -9,6 +9,7 @@ use App\Models\Tipologia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use App\Support\PrivacyUnlock;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\DocumentiCondivisi;
@@ -18,6 +19,18 @@ use App\Models\Actividad;
 class DocumentoController extends Controller
 {
     // Documentos por proyecto (para el DataRoom)
+    /** True when the document (or its category/project) is private and the session is not unlocked. */
+    private function privacyLocked(Documento $documento): bool
+    {
+        if (PrivacyUnlock::isUnlocked(Auth::id())) return false;
+        if ($documento->is_private) return true;
+        $cat = $documento->categoria_id ? \App\Models\Categoria::find($documento->categoria_id) : null;
+        if ($cat && $cat->is_private) return true;
+        $proy = $documento->proyecto_id ? \App\Models\Proyecto::find($documento->proyecto_id) : null;
+        if ($proy && $proy->is_private) return true;
+        return false;
+    }
+
     public function porProyecto(Proyecto $proyecto)
     {
         $user = Auth::user();
@@ -32,6 +45,11 @@ class DocumentoController extends Controller
 
         if (!$tieneAccesso) {
             return response()->json([], 403);
+        }
+
+        $unlocked = PrivacyUnlock::isUnlocked($user->id);
+        if ($proyecto->is_private && !$unlocked) {
+            return response()->json(['error' => 'privacy_locked', 'level' => 'proyecto'], 423);
         }
 
         // Miembros viewer no pueden ver documentos de otros usuarios
@@ -52,10 +70,14 @@ class DocumentoController extends Controller
                 $query->where('user_id', $user->id);
             }
 
+            $catLocked = $categoria->is_private && !$unlocked;
+
             return [
                 'id'         => $categoria->id,
                 'nombre'     => $categoria->nombre,
-                'documentos' => $query->get()->map(fn($d) => [
+                'is_private' => (bool) $categoria->is_private,
+                'locked'     => $catLocked,
+                'documentos' => $catLocked ? [] : $query->get()->map(fn($d) => [
                     'id'              => $d->id,
                     'nombre'          => $d->nombre,
                     'descripcion'     => $d->descripcion,
@@ -63,13 +85,16 @@ class DocumentoController extends Controller
                     'mime_type'       => $d->mime_type,
                     'estado'          => $d->estado,
                     'tipologia'       => $d->tipologia?->nombre,
+                    'is_private'      => (bool) $d->is_private,
+                    'locked'          => $d->is_private && !$unlocked,
                 ]),
             ];
         });
 
         return response()->json([
-            'proyecto'   => $proyecto->nombre,
-            'categorias' => $categorias,
+            'proyecto'    => $proyecto->nombre,
+            'is_private'  => (bool) $proyecto->is_private,
+            'categorias'  => $categorias,
         ]);
     }
 
@@ -164,6 +189,9 @@ class DocumentoController extends Controller
         if ($documento->user_id !== Auth::id()) {
             abort(403);
         }
+        if ($this->privacyLocked($documento)) {
+            return response()->json(['error' => 'privacy_locked', 'level' => 'documento'], 423);
+        }
 
         return Storage::disk('local')->download($documento->archivo, $documento->nombre);
     }
@@ -179,6 +207,9 @@ class DocumentoController extends Controller
     public function preview(Documento $documento)
     {
         if ($documento->user_id !== Auth::id()) abort(403);
+        if ($this->privacyLocked($documento)) {
+            return response()->json(['error' => 'privacy_locked', 'level' => 'documento'], 423);
+        }
         return Storage::disk('local')->response(
             $documento->archivo,
             $documento->nombre,
@@ -210,6 +241,9 @@ class DocumentoController extends Controller
     public function previewToken(Documento $documento)
     {
         if ($documento->user_id !== Auth::id()) abort(403);
+        if ($this->privacyLocked($documento)) {
+            return response()->json(['error' => 'privacy_locked', 'level' => 'documento'], 423);
+        }
 
         // Token temporal de 5 minutos
         $token = encrypt([
@@ -279,6 +313,14 @@ class DocumentoController extends Controller
             ->get();
 
         if ($documentos->isEmpty()) abort(404);
+
+        // Filtra privados bloqueados si la sesión no está sbloccata
+        if (!PrivacyUnlock::isUnlocked(Auth::id())) {
+            $documentos = $documentos->filter(fn($d) => !$this->privacyLocked($d))->values();
+            if ($documentos->isEmpty()) {
+                return response()->json(['error' => 'privacy_locked', 'level' => 'documento'], 423);
+            }
+        }
 
         // Si es uno solo, descarga directa
         if ($documentos->count() === 1) {

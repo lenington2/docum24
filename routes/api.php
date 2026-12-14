@@ -176,6 +176,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/shares/{share}', [\App\Http\Controllers\SharedAccessController::class, 'destroy']);
     Route::post('/shares/{share}/resend', [\App\Http\Controllers\SharedAccessController::class, 'resend']);
 
+    // Privacy (2FA unlock + toggle private at 3 levels)
+    Route::post('/privacy/send-code', [\App\Http\Controllers\PrivacyController::class, 'sendCode'])->middleware('throttle:6,1');
+    Route::post('/privacy/verify-code', [\App\Http\Controllers\PrivacyController::class, 'verifyCode'])->middleware('throttle:12,1');
+    Route::get('/privacy/status', [\App\Http\Controllers\PrivacyController::class, 'status']);
+    Route::post('/privacy/toggle', [\App\Http\Controllers\PrivacyController::class, 'toggle']);
+
+
     Route::get('/import-rules', [ConnectionController::class, 'rules']);
     Route::post('/import-rules', [ConnectionController::class, 'createRule']);
     Route::post('/import-rules/{rule}/toggle', [ConnectionController::class, 'toggleRule']);

@@ -11,6 +11,7 @@ class Documento extends Model
         'proyecto_id',
         'categoria_id',
         'user_id',
+        'is_private',
         'nombre',
         'archivo',
         'mime_type',
@@ -21,6 +22,10 @@ class Documento extends Model
         'categoria_ia',
         'tipologia_ia',
         'estado'
+    ];
+
+    protected $casts = [
+        'is_private' => 'boolean',
     ];
 
     public function tipologia()
