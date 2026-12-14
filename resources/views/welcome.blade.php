@@ -354,24 +354,6 @@
         .hf-icon { font-size: 18px; margin-bottom: 4px; }
 
         /* 3D Icon spin in hero */
-        .hero-icon-3d {
-            position: absolute;
-            top: -40px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 4;
-            width: 70px;
-            height: 70px;
-            animation: iconSpin3D 20s linear infinite;
-            filter: drop-shadow(0 10px 30px rgba(245,48,3,0.3));
-        }
-        @keyframes iconSpin3D {
-            0% { transform: translateX(-50%) rotateY(0deg) translateY(0); }
-            25% { transform: translateX(-50%) rotateY(90deg) translateY(-6px); }
-            50% { transform: translateX(-50%) rotateY(180deg) translateY(0); }
-            75% { transform: translateX(-50%) rotateY(270deg) translateY(6px); }
-            100% { transform: translateX(-50%) rotateY(360deg) translateY(0); }
-        }
 
         /* 3D Wireframe Section */
         .section-3d {
@@ -1216,7 +1198,6 @@
 
         <!-- VISUAL -->
         <div class="hero-visual-wrap fu3">
-            <img src="{{ asset('images/icon-512x512.png') }}" alt="" class="hero-icon-3d">
             <!-- Docu Waving -->
             <div class="hero-mascot-wave">
                 <img src="{{ asset('images/docu-wave-body.png') }}" class="hw-layer" draggable="false" alt="">
