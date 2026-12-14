@@ -389,6 +389,7 @@
             z-index: 2;
             text-align: center;
         }
+        /* Docum24 Animated Mascot Widget */
         .docum24-mascot-widget {
             --mascot-bg: transparent; --mascot-size: 280px; --body-color: #F53003;
             position: relative; width: 100%; max-width: var(--mascot-size);
@@ -399,18 +400,39 @@
         .docum24-float-layer { position: relative; width: 100%; animation: docum24-float 3.4s ease-in-out infinite; will-change: transform; }
         .docum24-tilt-layer { position: relative; width: 100%; transition: transform 0.15s ease-out; will-change: transform; }
         .docum24-hover-layer { position: relative; width: 100%; transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); will-change: transform; }
-        .docum24-mascot-widget:hover .docum24-hover-layer { transform: scale(1.06) rotate(-3deg); }
-        .docum24-img { display: block; width: 100%; height: auto; pointer-events: none; }
-        .docum24-eye { position: absolute; top: 36.2%; width: 11.2%; aspect-ratio: 1/1.15; border-radius: 50%; overflow: hidden; pointer-events: none; }
+        .docum24-mascot-widget:hover .docum24-hover-layer,
+        .docum24-mascot-widget.is-excited .docum24-hover-layer { transform: scale(1.05) rotate(-2deg); }
+        .docum24-layer { display: block; width: 100%; height: auto; pointer-events: none; }
+        .docum24-layer--overlay { position: absolute; inset: 0; will-change: transform; }
+        /* Arm animations */
+        .docum24-arm--left { z-index: 2; transform-origin: 29.5% 49.0%; animation: docum24-wave-idle 3.2s ease-in-out infinite; }
+        .docum24-arm--right { z-index: 1; transform-origin: 76.5% 51.5%; animation: docum24-arm-pendulum 3.8s ease-in-out infinite; }
+        .docum24-mascot-widget:hover .docum24-arm--left,
+        .docum24-mascot-widget.is-excited .docum24-arm--left { animation: docum24-wave-greet 0.65s cubic-bezier(0.36,0.07,0.19,0.97) 2; }
+        .docum24-mascot-widget:hover .docum24-arm--right,
+        .docum24-mascot-widget.is-excited .docum24-arm--right { animation: docum24-arm-excited 0.65s ease-in-out 2; }
+        /* Eyes */
+        .docum24-eye { position: absolute; z-index: 3; top: 36.2%; width: 11.2%; aspect-ratio: 1/1.15; border-radius: 50%; overflow: hidden; pointer-events: none; }
         .docum24-eye--left { left: 38.2%; }
         .docum24-eye--right { left: 59.0%; }
         .docum24-pupil { position: absolute; top: 22%; left: 22%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.35) 18%, rgba(20,10,10,0.38) 22%, rgba(15,5,5,0.48) 100%); transition: transform 0.08s ease-out; will-change: transform; }
         .docum24-eyelid { position: absolute; inset: -4%; background: radial-gradient(circle at 50% 30%, #ff4d24 0%, var(--body-color) 75%); border-radius: 50%; transform-origin: top center; transform: scaleY(0); opacity: 0; will-change: transform, opacity; }
         .docum24-mascot-widget.is-blinking .docum24-eyelid { animation: docum24-blink 0.24s cubic-bezier(0.4,0,0.2,1) forwards; }
+        /* Shadow */
         .docum24-shadow { width: 52%; height: 16px; margin-top: -12px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(245,48,3,0.22) 0%, rgba(0,0,0,0.14) 45%, rgba(0,0,0,0) 75%); animation: docum24-shadow-pulse 3.4s ease-in-out infinite; will-change: transform, opacity; pointer-events: none; }
+        /* Keyframes */
         @keyframes docum24-float { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-12px,0); } }
         @keyframes docum24-shadow-pulse { 0%, 100% { transform: scale3d(1,1,1); opacity: 0.85; } 50% { transform: scale3d(0.76,0.76,1); opacity: 0.45; } }
+        @keyframes docum24-wave-idle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6.5deg); } }
+        @keyframes docum24-wave-greet { 0% { transform: rotate(0deg); } 25% { transform: rotate(15deg); } 55% { transform: rotate(-9deg); } 80% { transform: rotate(11deg); } 100% { transform: rotate(0deg); } }
+        @keyframes docum24-arm-pendulum { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(4.5deg); } }
+        @keyframes docum24-arm-excited { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-9deg); } 75% { transform: rotate(5deg); } }
         @keyframes docum24-blink { 0% { transform: scaleY(0); opacity: 0.9; } 45%, 55% { transform: scaleY(1.05); opacity: 1; } 100% { transform: scaleY(0); opacity: 0.9; } }
+        @media (prefers-reduced-motion: reduce) {
+            .docum24-float-layer, .docum24-shadow, .docum24-arm--left, .docum24-arm--right { animation: none !important; }
+            .docum24-tilt-layer, .docum24-hover-layer, .docum24-pupil { transition: none; }
+        }
+
         .sec-3d-title {
             font-size: clamp(1.8rem, 3vw, 2.6rem);
             font-weight: 600;
@@ -1312,7 +1334,9 @@
                 <div class="docum24-float-layer">
                     <div class="docum24-tilt-layer" data-tilt>
                         <div class="docum24-hover-layer">
-                            <img src="{{ asset('images/docu-mascot.png') }}" alt="Docu - Assistente Docum24" class="docum24-img" draggable="false">
+                            <img src="{{ asset('images/docu-wave-body.png') }}" alt="Docu - Assistente Docum24" class="docum24-layer" draggable="false">
+                            <img src="{{ asset('images/docu-wave-arm-right.png') }}" alt="" aria-hidden="true" class="docum24-layer docum24-layer--overlay docum24-arm--right" draggable="false">
+                            <img src="{{ asset('images/docu-wave-arm-left.png') }}" alt="" aria-hidden="true" class="docum24-layer docum24-layer--overlay docum24-arm--left" draggable="false">
                             <div class="docum24-eye docum24-eye--left"><div class="docum24-pupil" data-pupil></div><div class="docum24-eyelid"></div></div>
                             <div class="docum24-eye docum24-eye--right"><div class="docum24-pupil" data-pupil></div><div class="docum24-eyelid"></div></div>
                         </div>
@@ -1627,7 +1651,7 @@ if (!localStorage.getItem('cookie_ok')) {
 </script>
 
 
-<!-- Mascot Eye Tracking & Blink -->
+<!-- Mascot Eye Tracking, Blink & Arm Wave -->
 <script>
 (function(){
     var w = document.getElementById('docum24Mascot');
@@ -1646,7 +1670,7 @@ if (!localStorage.getItem('cookie_ok')) {
     addEventListener('mousemove',mv,{passive:true});
     addEventListener('touchmove',mv,{passive:true});
     document.addEventListener('mouseleave',function(){ps.forEach(function(p){p.style.transform='translate3d(0,0,0)';});tl.style.transform='perspective(600px) rotateX(0) rotateY(0) rotateZ(0)';});
-    w.addEventListener('touchstart',function(){w.classList.add('is-excited');setTimeout(function(){w.classList.remove('is-excited');},450);},{passive:true});
+    w.addEventListener('touchstart',function(){w.classList.remove('is-excited');void w.offsetWidth;w.classList.add('is-excited');setTimeout(function(){w.classList.remove('is-excited');},1350);},{passive:true});
     function bk(){w.classList.remove('is-blinking');void w.offsetWidth;w.classList.add('is-blinking');setTimeout(bk,3000+Math.random()*1000);}
     setTimeout(bk,2500);
 })();
