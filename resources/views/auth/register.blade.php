@@ -213,8 +213,21 @@
         <a class="nav-logo" href="/">
             <img src="{{ asset('images/logo.png') }}" alt="Docum24">
         </a>
-        <div class="nav-login-hint">
-            Hai già un account? <a href="{{ route('login') }}">Accedi</a>
+        <div style="display:flex;align-items:center;">
+            <div style="display:flex;align-items:center;gap:4px;margin-right:16px;">
+                <button type="button" class="reg-lang-btn active" onclick="regSwitchLang('it')" title="Italiano" style="width:26px;height:20px;border-radius:3px;border:2px solid var(--brand-red);cursor:pointer;overflow:hidden;padding:0;background:none;line-height:0;transition:all .15s;">
+                    <svg viewBox="0 0 36 24" style="width:100%;height:100%;"><rect width="12" height="24" fill="#009246"/><rect x="12" width="12" height="24" fill="#fff"/><rect x="24" width="12" height="24" fill="#CE2B37"/></svg>
+                </button>
+                <button type="button" class="reg-lang-btn" onclick="regSwitchLang('en')" title="English" style="width:26px;height:20px;border-radius:3px;border:2px solid transparent;cursor:pointer;overflow:hidden;padding:0;background:none;line-height:0;transition:all .15s;">
+                    <svg viewBox="0 0 36 24" style="width:100%;height:100%;"><rect width="36" height="24" fill="#012169"/><path d="M0 0l36 24M36 0L0 24" stroke="#fff" stroke-width="4"/><path d="M0 0l36 24M36 0L0 24" stroke="#C8102E" stroke-width="2.5"/><path d="M18 0v24M0 12h36" stroke="#fff" stroke-width="6"/><path d="M18 0v24M0 12h36" stroke="#C8102E" stroke-width="3.5"/></svg>
+                </button>
+                <button type="button" class="reg-lang-btn" onclick="regSwitchLang('es')" title="Español" style="width:26px;height:20px;border-radius:3px;border:2px solid transparent;cursor:pointer;overflow:hidden;padding:0;background:none;line-height:0;transition:all .15s;">
+                    <svg viewBox="0 0 36 24" style="width:100%;height:100%;"><rect width="36" height="6" fill="#AA151B"/><rect y="6" width="36" height="12" fill="#F1BF00"/><rect y="18" width="36" height="6" fill="#AA151B"/></svg>
+                </button>
+            </div>
+            <div class="nav-login-hint">
+            <span data-i18n="haveAccount">Hai già un account?</span> <a href="{{ route('login') }}" data-i18n="signin">Accedi</a>
+        </div>
         </div>
     </nav>
 
@@ -227,37 +240,37 @@
                 @if (request('plan') && request('plan') !== 'Trial')
                     Piano {{ request('plan') }}
                 @else
-                    Prova gratuita 30 giorni
+                    <span data-i18n="freeTrialBadge">Prova gratuita 30 giorni</span>
                 @endif
             </div>
 
-            <h2>Il tuo business,<br>gestito <em>dall'AI.</em></h2>
-            <p>Docum24 impara il tuo settore e diventa un esperto della tua azienda. Documenti sempre in ordine, report automatici, zero confusione.</p>
+            <h2 data-i18n="leftTitle">Il tuo business,<br>gestito <em>dall'AI.</em></h2>
+            <p data-i18n="leftSub">Docum24 impara il tuo settore e diventa un esperto della tua azienda. Documenti sempre in ordine, report automatici, zero confusione.</p>
 
             <div class="feature-list">
                 <div class="feat">
                     <div class="feat-icon">
                         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="3"/><path d="M7 1v2M7 11v2M1 7h2M11 7h2"/></svg>
                     </div>
-                    <div class="feat-text"><strong>AI specializzata per settore</strong> — Si configura automaticamente per il tuo tipo di business.</div>
+                    <div class="feat-text"><span data-i18n="feat1"><strong>AI specializzata per settore</strong> — Si configura automaticamente per il tuo tipo di business.</span></div>
                 </div>
                 <div class="feat">
                     <div class="feat-icon">
                         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h5l3 3v7H3V2z"/><path d="M8 2v3h3"/></svg>
                     </div>
-                    <div class="feat-text"><strong>Gestione documentale intelligente</strong> — Carica, classifica e ritrova qualsiasi file in secondi.</div>
+                    <div class="feat-text"><span data-i18n="feat2"><strong>Gestione documentale intelligente</strong> — Carica, classifica e ritrova qualsiasi file in secondi.</span></div>
                 </div>
                 <div class="feat">
                     <div class="feat-icon">
                         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11l3-3 2 2 5-5"/></svg>
                     </div>
-                    <div class="feat-text"><strong>Report automatici</strong> — Agenti AI generano analisi e sintesi nel linguaggio del tuo settore.</div>
+                    <div class="feat-text"><span data-i18n="feat3"><strong>Report automatici</strong> — Agenti AI generano analisi e sintesi nel linguaggio del tuo settore.</span></div>
                 </div>
                 <div class="feat">
                     <div class="feat-icon">
                         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="7" r="3"/><circle cx="9.5" cy="4" r="2.5"/><path d="M7.5 6.5l2-1"/></svg>
                     </div>
-                    <div class="feat-text"><strong>Team fino a 5 utenti</strong> — Collabora con il tuo team nel piano Business.</div>
+                    <div class="feat-text"><span data-i18n="feat4"><strong>Team fino a 5 utenti</strong> — Collabora con il tuo team nel piano Business.</span></div>
                 </div>
             </div>
 
@@ -266,7 +279,7 @@
                 @if (request('plan') && request('plan') !== 'Trial')
                     <span><strong>Piano {{ request('plan') }}</strong> — {{ request('plan') === 'Basic' ? '€9/mese' : '€29/mese' }}</span>
                 @else
-                    <span><strong>30 giorni gratis</strong> — Nessuna carta di credito richiesta.</span>
+                    <span data-i18n="trialPill"><strong>30 giorni gratis</strong> — Nessuna carta di credito richiesta.</span>
                 @endif
             </div>
         </div>
@@ -275,8 +288,8 @@
         <div class="right-panel">
 
             <div class="form-header">
-                <h1>Crea il tuo account</h1>
-                <p>Inizia gratis. Configura Docum24 per la tua azienda in 2 minuti.</p>
+                <h1 data-i18n="formTitle">Crea il tuo account</h1>
+                <p data-i18n="formSub">Inizia gratis. Configura Docum24 per la tua azienda in 2 minuti.</p>
             </div>
 
             @if ($errors->any())
@@ -294,17 +307,17 @@
             <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:0;">
                 <a href="/api/auth/google/redirect" class="social-btn" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:.7rem 1rem;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-page);color:var(--text-main);font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
                     <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
-                    Registrati con Google
+                    <span data-i18n="googleBtn">Registrati con Google</span>
                 </a>
                 <a href="/api/auth/facebook/redirect" class="social-btn" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:.7rem 1rem;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-page);color:var(--text-main);font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                    Registrati con Facebook
+                    <span data-i18n="facebookBtn">Registrati con Facebook</span>
                 </a>
             </div>
 
             <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-dim);font-size:12px;">
                 <div style="flex:1;height:1px;background:var(--border-color);"></div>
-                <span>oppure</span>
+                <span data-i18n="or">oppure</span>
                 <div style="flex:1;height:1px;background:var(--border-color);"></div>
             </div>
 
@@ -314,21 +327,21 @@
                 <input type="text" name="website" style="display:none !important" tabindex="-1" autocomplete="off" value="">
 
                 <div class="field">
-                    <label for="name">Nome e cognome *</label>
-                    <input type="text" id="name" name="name" value="{{ old('name') }}" placeholder="Es. Marco Rossi" autocomplete="name" autofocus required aria-describedby="err-name">
-                    <div class="field-error" id="err-name">Inserisci il tuo nome</div>
+                    <label for="name" data-i18n="labelName">Nome e cognome *</label>
+                    <input type="text" id="name" name="name" value="{{ old('name') }}" placeholder="Es. Marco Rossi" data-i18n-placeholder="phName" autocomplete="name" autofocus required aria-describedby="err-name">
+                    <div class="field-error" id="err-name" data-i18n="errName">Inserisci il tuo nome</div>
                 </div>
 
                 <div class="field">
-                    <label for="email">Email *</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="marco@studio.it" autocomplete="email" required aria-describedby="err-email">
-                    <div class="field-error" id="err-email">Inserisci un'email valida</div>
+                    <label for="email" data-i18n="labelEmail">Email *</label>
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="marco@studio.it" data-i18n-placeholder="phEmail" autocomplete="email" required aria-describedby="err-email">
+                    <div class="field-error" id="err-email" data-i18n="errEmail">Inserisci un'email valida</div>
                 </div>
 
                 <div class="field">
-                    <label for="password">Password *</label>
+                    <label for="password" data-i18n="labelPassword">Password *</label>
                     <div class="input-wrapper">
-                        <input type="password" id="password" name="password" placeholder="Minimo 8 caratteri" autocomplete="new-password" required aria-describedby="err-password" oninput="updatePwStrength(this.value)">
+                        <input type="password" id="password" name="password" placeholder="Minimo 8 caratteri" data-i18n-placeholder="phPassword" autocomplete="new-password" required aria-describedby="err-password" oninput="updatePwStrength(this.value)">
                         <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('password', this)" aria-label="Mostra password">
                             <svg class="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
@@ -341,18 +354,18 @@
                             <div class="pw-bar" id="pw-bar-4"></div>
                         </div>
                     </div>
-                    <div class="field-error" id="err-password">Minimo 8 caratteri</div>
+                    <div class="field-error" id="err-password" data-i18n="errPassword">Minimo 8 caratteri</div>
                 </div>
 
                 <div class="field">
-                    <label for="password_confirmation">Conferma password *</label>
+                    <label for="password_confirmation" data-i18n="labelConfirm">Conferma password *</label>
                     <div class="input-wrapper">
-                        <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Ripeti la password" autocomplete="new-password" required aria-describedby="err-confirm">
+                        <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Ripeti la password" data-i18n-placeholder="phConfirm" autocomplete="new-password" required aria-describedby="err-confirm">
                         <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('password_confirmation', this)" aria-label="Mostra password">
                             <svg class="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
-                    <div class="field-error" id="err-confirm">Le password non coincidono</div>
+                    <div class="field-error" id="err-confirm" data-i18n="errConfirm">Le password non coincidono</div>
                 </div>
 
                 @if (request('plan') && request('plan') !== 'Trial')
@@ -363,7 +376,7 @@
                 @else
                     <div class="trial-info" style="background: var(--brand-red-light); border: 1px solid var(--brand-red-border);">
                         <svg viewBox="0 0 16 16" fill="none" stroke="var(--brand-red)" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3"/><circle cx="8" cy="11" r=".5" fill="var(--brand-red)"/></svg>
-                        <span><strong>Prova gratuita di 30 giorni</strong> — Nessuna carta di credito richiesta.</span>
+                        <span data-i18n="trialInfo"><strong>Prova gratuita di 30 giorni</strong> — Nessuna carta di credito richiesta.</span>
                     </div>
                 @endif
 
@@ -384,19 +397,19 @@
                     </div>
                 @endif
 
-                <div class="field-error" id="err-terms" style="margin-bottom: 1rem;">Devi accettare i termini per continuare</div>
+                <div class="field-error" id="err-terms" style="margin-bottom: 1rem;" data-i18n="errTerms">Devi accettare i termini per continuare</div>
 
                 <button type="submit" class="btn-primary" id="btn-submit" onclick="return validateForm()">
                     @if (request('plan') && request('plan') !== 'Trial')
                         Crea account e vai al pagamento →
                     @else
-                        Crea account gratuito
+                        <span data-i18n="btnFree">Crea account gratuito</span>
                     @endif
                 </button>
             </form>
 
             <div class="login-link">
-                Hai già un account? <a href="{{ route('login') }}">Accedi</a>
+                <span data-i18n="haveAccount">Hai già un account?</span> <a href="{{ route('login') }}" data-i18n="signin">Accedi</a>
             </div>
         </div>
     </div>
@@ -465,6 +478,100 @@
     @include('partials.termini-modal')
     @include('partials.dati-modal')
     @include('partials.contatti-modal')
+
+    <!-- Register i18n -->
+    <script>
+    (function(){
+        var lang = localStorage.getItem('docuLang') || 'it';
+        var T = {
+            it: {
+                title: 'Docum24 — Crea il tuo account',
+                haveAccount: 'Hai già un account?', signin: 'Accedi',
+                freeTrialBadge: 'Prova gratuita 30 giorni',
+                leftTitle: 'Il tuo business,<br>gestito <em>dall\'AI.</em>',
+                leftSub: 'Docum24 impara il tuo settore e diventa un esperto della tua azienda. Documenti sempre in ordine, report automatici, zero confusione.',
+                feat1: '<strong>AI specializzata per settore</strong> — Si configura automaticamente per il tuo tipo di business.',
+                feat2: '<strong>Gestione documentale intelligente</strong> — Carica, classifica e ritrova qualsiasi file in secondi.',
+                feat3: '<strong>Report automatici</strong> — Agenti AI generano analisi e sintesi nel linguaggio del tuo settore.',
+                feat4: '<strong>Team fino a 5 utenti</strong> — Collabora con il tuo team nel piano Business.',
+                trialPill: '<strong>30 giorni gratis</strong> — Nessuna carta di credito richiesta.',
+                formTitle: 'Crea il tuo account',
+                formSub: 'Inizia gratis. Configura Docum24 per la tua azienda in 2 minuti.',
+                googleBtn: 'Registrati con Google', facebookBtn: 'Registrati con Facebook', or: 'oppure',
+                labelName: 'Nome e cognome *', labelEmail: 'Email *', labelPassword: 'Password *', labelConfirm: 'Conferma password *',
+                phName: 'Es. Marco Rossi', phEmail: 'marco@studio.it', phPassword: 'Minimo 8 caratteri', phConfirm: 'Ripeti la password',
+                errName: 'Inserisci il tuo nome', errEmail: "Inserisci un'email valida", errPassword: 'Minimo 8 caratteri', errConfirm: 'Le password non coincidono', errTerms: 'Devi accettare i termini per continuare',
+                trialInfo: '<strong>Prova gratuita di 30 giorni</strong> — Nessuna carta di credito richiesta.',
+                btnFree: 'Crea account gratuito'
+            },
+            en: {
+                title: 'Docum24 — Create your account',
+                haveAccount: 'Already have an account?', signin: 'Sign in',
+                freeTrialBadge: '30-day free trial',
+                leftTitle: 'Your business,<br>managed <em>by AI.</em>',
+                leftSub: 'Docum24 learns your industry and becomes an expert for your company. Documents always organized, automated reports, zero confusion.',
+                feat1: '<strong>Industry-specialized AI</strong> — Configures itself automatically for your type of business.',
+                feat2: '<strong>Smart document management</strong> — Upload, classify and find any file in seconds.',
+                feat3: '<strong>Automated reports</strong> — AI agents generate analysis and summaries in your industry language.',
+                feat4: '<strong>Teams up to 5 users</strong> — Collaborate with your team on the Business plan.',
+                trialPill: '<strong>30 days free</strong> — No credit card required.',
+                formTitle: 'Create your account',
+                formSub: 'Start free. Configure Docum24 for your business in 2 minutes.',
+                googleBtn: 'Sign up with Google', facebookBtn: 'Sign up with Facebook', or: 'or',
+                labelName: 'Full name *', labelEmail: 'Email *', labelPassword: 'Password *', labelConfirm: 'Confirm password *',
+                phName: 'E.g. John Smith', phEmail: 'john@company.com', phPassword: 'Minimum 8 characters', phConfirm: 'Repeat password',
+                errName: 'Enter your name', errEmail: 'Enter a valid email', errPassword: 'Minimum 8 characters', errConfirm: 'Passwords do not match', errTerms: 'You must accept the terms to continue',
+                trialInfo: '<strong>30-day free trial</strong> — No credit card required.',
+                btnFree: 'Create free account'
+            },
+            es: {
+                title: 'Docum24 — Crea tu cuenta',
+                haveAccount: '¿Ya tienes una cuenta?', signin: 'Acceder',
+                freeTrialBadge: 'Prueba gratis 30 días',
+                leftTitle: 'Tu negocio,<br>gestionado <em>por IA.</em>',
+                leftSub: 'Docum24 aprende tu sector y se convierte en un experto de tu empresa. Documentos siempre ordenados, reportes automáticos, cero confusión.',
+                feat1: '<strong>IA especializada por sector</strong> — Se configura automáticamente para tu tipo de negocio.',
+                feat2: '<strong>Gestión documental inteligente</strong> — Sube, clasifica y encuentra cualquier archivo en segundos.',
+                feat3: '<strong>Reportes automáticos</strong> — Agentes IA generan análisis y resúmenes en el lenguaje de tu sector.',
+                feat4: '<strong>Equipos hasta 5 usuarios</strong> — Colabora con tu equipo en el plan Business.',
+                trialPill: '<strong>30 días gratis</strong> — Sin tarjeta de crédito.',
+                formTitle: 'Crea tu cuenta',
+                formSub: 'Empieza gratis. Configura Docum24 para tu empresa en 2 minutos.',
+                googleBtn: 'Registrarse con Google', facebookBtn: 'Registrarse con Facebook', or: 'o',
+                labelName: 'Nombre y apellido *', labelEmail: 'Email *', labelPassword: 'Contraseña *', labelConfirm: 'Confirmar contraseña *',
+                phName: 'Ej. Juan Pérez', phEmail: 'juan@empresa.com', phPassword: 'Mínimo 8 caracteres', phConfirm: 'Repite la contraseña',
+                errName: 'Ingresa tu nombre', errEmail: 'Ingresa un email válido', errPassword: 'Mínimo 8 caracteres', errConfirm: 'Las contraseñas no coinciden', errTerms: 'Debes aceptar los términos para continuar',
+                trialInfo: '<strong>Prueba gratuita de 30 días</strong> — Sin tarjeta de crédito.',
+                btnFree: 'Crear cuenta gratis'
+            }
+        };
+
+        window.regSwitchLang = function(l) {
+            lang = l;
+            localStorage.setItem('docuLang', l);
+            var t = T[l];
+            document.documentElement.lang = l;
+            if (t.title) document.title = t.title;
+            document.querySelectorAll('.reg-lang-btn').forEach(function(b){ b.style.borderColor='transparent'; b.classList.remove('active'); });
+            var active = document.querySelector('.reg-lang-btn[onclick*="'+l+'"]');
+            if(active){ active.style.borderColor='var(--brand-red)'; active.classList.add('active'); }
+            // Text with HTML
+            ['leftTitle','feat1','feat2','feat3','feat4','trialPill','trialInfo'].forEach(function(k){
+                var el = document.querySelector('[data-i18n="'+k+'"]'); if(el && t[k]) el.innerHTML = t[k];
+            });
+            // Plain text
+            ['haveAccount','signin','freeTrialBadge','leftSub','formTitle','formSub','googleBtn','facebookBtn','or','labelName','labelEmail','labelPassword','labelConfirm','errName','errEmail','errPassword','errConfirm','errTerms','btnFree'].forEach(function(k){
+                document.querySelectorAll('[data-i18n="'+k+'"]').forEach(function(el){ if(t[k]) el.textContent = t[k]; });
+            });
+            // Placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
+                var k = el.getAttribute('data-i18n-placeholder'); if(t[k]) el.placeholder = t[k];
+            });
+        };
+
+        if (lang !== 'it') regSwitchLang(lang);
+    })();
+    </script>
 </body>
 
 </html>
