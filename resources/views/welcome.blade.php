@@ -1233,10 +1233,6 @@
         </a>        
         <div class="nav-links">
             @if (Route::has('login'))
-                @auth
-                    <a href="{{ url('/dashboard') }}">Dashboard</a>
-                @else
-
                 <!-- Language Switcher -->
                 <div class="lang-switch">
                     <button class="lang-btn active" onclick="switchLang('it')" title="Italiano">
@@ -1254,7 +1250,6 @@
                     @if (Route::has('register'))
                         <a href="{{ route('register') }}" class="pill">Inizia gratis</a>
                     @endif
-                @endauth
             @endif
         </div>
     </nav>
