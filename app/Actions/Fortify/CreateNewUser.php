@@ -24,9 +24,27 @@ class CreateNewUser implements CreatesNewUsers
         if (!empty($input['website'])) {
             \Illuminate\Support\Facades\Log::warning('Register blocked by honeypot', [
                 'email' => $input['email'] ?? 'none',
-                'website_value' => $input['website'],
             ]);
-            abort(403);
+            abort(403, 'Bot detected');
+        }
+
+        // Anti-bot: verifica el token humano (set por JavaScript)
+        if (empty($input['human_token'])) {
+            \Illuminate\Support\Facades\Log::warning('Register blocked: no human token', [
+                'email' => $input['email'] ?? 'none',
+            ]);
+            abort(422, 'Verifica di non essere un robot.');
+        }
+
+        // Anti-bot: el formulario debe tardar al menos 3 segundos (los bots son instantáneos)
+        $formTime = (int) ($input['form_time'] ?? 0);
+        $elapsed = (microtime(true) * 1000) - $formTime;
+        if ($formTime > 0 && $elapsed < 3000) {
+            \Illuminate\Support\Facades\Log::warning('Register blocked: too fast', [
+                'email' => $input['email'] ?? 'none',
+                'elapsed_ms' => $elapsed,
+            ]);
+            abort(422, 'Modulo inviato troppo velocemente.');
         }
 
         Validator::make($input, [

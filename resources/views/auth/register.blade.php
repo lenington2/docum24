@@ -223,6 +223,35 @@
 
         @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .fade-up { animation: fadeUp .35s ease-out forwards; }
+    
+        /* Anti-bot checkbox */
+        .robot-check {
+            display: inline-flex; align-items: center; gap: 12px;
+            background: var(--bg-page); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 12px 16px; cursor: pointer;
+            margin-bottom: 1rem; user-select: none; transition: border-color .15s;
+        }
+        .robot-check:hover { border-color: var(--text-dim); }
+        .robot-check.checked { border-color: #10b981; }
+        .robot-box {
+            width: 24px; height: 24px; border: 2px solid var(--border-color);
+            border-radius: 4px; display: flex; align-items: center; justify-content: center;
+            position: relative; flex-shrink: 0; transition: all .2s; background: #fff;
+        }
+        .robot-check.checked .robot-box { background: #10b981; border-color: #10b981; }
+        .robot-tick { width: 16px; height: 16px; opacity: 0; transition: opacity .2s; }
+        .robot-check.checked .robot-tick { opacity: 1; }
+        .robot-spinner {
+            position: absolute; width: 16px; height: 16px; border: 2px solid var(--border-color);
+            border-top-color: var(--brand-red); border-radius: 50%; display: none;
+            animation: robotSpin .6s linear infinite;
+        }
+        .robot-check.loading .robot-spinner { display: block; }
+        .robot-check.loading .robot-tick { opacity: 0; }
+        @keyframes robotSpin { to { transform: rotate(360deg); } }
+        .robot-label { font-size: 14px; color: var(--text-main); font-weight: 500; }
+        .robot-logo { margin-left: auto; font-size: 18px; opacity: .6; }
+
     </style>
 </head>
 
@@ -402,6 +431,19 @@
                     </div>
                 @endif
 
+                <!-- Anti-bot: I'm not a robot -->
+                <div class="robot-check" id="robotCheck" onclick="toggleRobot()">
+                    <div class="robot-box" id="robotBox">
+                        <svg class="robot-tick" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="4 12 10 18 20 6"/></svg>
+                        <div class="robot-spinner" id="robotSpinner"></div>
+                    </div>
+                    <span class="robot-label" data-i18n="robotLabel">Non sono un robot</span>
+                    <span class="robot-logo">🛡️</span>
+                </div>
+                <div class="field-error" id="err-robot" data-i18n="errRobot">Conferma di non essere un robot</div>
+                <input type="hidden" name="human_token" id="human_token" value="">
+                <input type="hidden" name="form_time" id="form_time" value="">
+
                 @if (Laravel\Jetstream\Jetstream::hasTermsAndPrivacyPolicyFeature())
                     <div class="terms-row">
                         <input type="checkbox" class="terms-check" name="terms" id="terms" required aria-describedby="err-terms">
@@ -421,7 +463,7 @@
 
                 <div class="field-error" id="err-terms" style="margin-bottom: 1rem;" data-i18n="errTerms">Devi accettare i termini per continuare</div>
 
-                <button type="submit" class="btn-primary" id="btn-submit" onclick="return validateForm()">
+                <button type="submit" class="btn-primary" id="btn-submit">
                     @if (request('plan') && request('plan') !== 'Trial')
                         Crea account e vai al pagamento →
                     @else
@@ -453,11 +495,7 @@
             showErr('err-confirm', 'password_confirmation', pw !== pwc || !pwc); if (pw !== pwc || !pwc) ok = false;
             showErr('err-terms', null, !termsEl.checked); if (!termsEl.checked) ok = false;
 
-            if (ok) {
-                const btn = document.getElementById('btn-submit');
-                btn.disabled = true;
-                btn.textContent = 'Creazione account...';
-            }
+            console.log('[register] validateForm result:', ok);
             return ok;
         }
 
@@ -522,7 +560,7 @@
                 googleBtn: 'Registrati con Google', facebookBtn: 'Registrati con Facebook', or: 'oppure',
                 labelName: 'Nome e cognome *', labelEmail: 'Email *', labelPassword: 'Password *', labelConfirm: 'Conferma password *',
                 phName: 'Es. Marco Rossi', phEmail: 'marco@studio.it', phPassword: 'Minimo 8 caratteri', phConfirm: 'Ripeti la password',
-                errName: 'Inserisci il tuo nome', errEmail: "Inserisci un'email valida", errPassword: 'Minimo 8 caratteri', errConfirm: 'Le password non coincidono', errTerms: 'Devi accettare i termini per continuare',
+                errName: 'Inserisci il tuo nome', errEmail: "Inserisci un'email valida", errPassword: 'Minimo 8 caratteri', errConfirm: 'Le password non coincidono', errTerms: 'Devi accettare i termini per continuare', robotLabel: 'Non sono un robot', errRobot: 'Conferma di non essere un robot',
                 trialInfo: '<strong>Prova gratuita di 30 giorni</strong> — Nessuna carta di credito richiesta.',
                 btnFree: 'Crea account gratuito'
             },
@@ -542,7 +580,7 @@
                 googleBtn: 'Sign up with Google', facebookBtn: 'Sign up with Facebook', or: 'or',
                 labelName: 'Full name *', labelEmail: 'Email *', labelPassword: 'Password *', labelConfirm: 'Confirm password *',
                 phName: 'E.g. John Smith', phEmail: 'john@company.com', phPassword: 'Minimum 8 characters', phConfirm: 'Repeat password',
-                errName: 'Enter your name', errEmail: 'Enter a valid email', errPassword: 'Minimum 8 characters', errConfirm: 'Passwords do not match', errTerms: 'You must accept the terms to continue',
+                errName: 'Enter your name', errEmail: 'Enter a valid email', errPassword: 'Minimum 8 characters', errConfirm: 'Passwords do not match', errTerms: 'You must accept the terms to continue', robotLabel: "I'm not a robot", errRobot: 'Confirm you are not a robot',
                 trialInfo: '<strong>30-day free trial</strong> — No credit card required.',
                 btnFree: 'Create free account'
             },
@@ -562,7 +600,7 @@
                 googleBtn: 'Registrarse con Google', facebookBtn: 'Registrarse con Facebook', or: 'o',
                 labelName: 'Nombre y apellido *', labelEmail: 'Email *', labelPassword: 'Contraseña *', labelConfirm: 'Confirmar contraseña *',
                 phName: 'Ej. Juan Pérez', phEmail: 'juan@empresa.com', phPassword: 'Mínimo 8 caracteres', phConfirm: 'Repite la contraseña',
-                errName: 'Ingresa tu nombre', errEmail: 'Ingresa un email válido', errPassword: 'Mínimo 8 caracteres', errConfirm: 'Las contraseñas no coinciden', errTerms: 'Debes aceptar los términos para continuar',
+                errName: 'Ingresa tu nombre', errEmail: 'Ingresa un email válido', errPassword: 'Mínimo 8 caracteres', errConfirm: 'Las contraseñas no coinciden', errTerms: 'Debes aceptar los términos para continuar', robotLabel: 'No soy un robot', errRobot: 'Confirma que no eres un robot',
                 trialInfo: '<strong>Prueba gratuita de 30 días</strong> — Sin tarjeta de crédito.',
                 btnFree: 'Crear cuenta gratis'
             }
@@ -582,7 +620,7 @@
                 var el = document.querySelector('[data-i18n="'+k+'"]'); if(el && t[k]) el.innerHTML = t[k];
             });
             // Plain text
-            ['haveAccount','signin','freeTrialBadge','leftSub','formTitle','formSub','googleBtn','facebookBtn','or','labelName','labelEmail','labelPassword','labelConfirm','errName','errEmail','errPassword','errConfirm','errTerms','btnFree'].forEach(function(k){
+            ['haveAccount','signin','freeTrialBadge','leftSub','formTitle','formSub','googleBtn','facebookBtn','or','labelName','labelEmail','labelPassword','labelConfirm','errName','errEmail','errPassword','errConfirm','errTerms','btnFree','robotLabel','errRobot'].forEach(function(k){
                 document.querySelectorAll('[data-i18n="'+k+'"]').forEach(function(el){ if(t[k]) el.textContent = t[k]; });
             });
             // Placeholders
@@ -592,6 +630,60 @@
         };
 
         if (lang !== 'it') regSwitchLang(lang);
+    })();
+    </script>
+
+    <!-- Register submit + anti-bot -->
+    <script>
+    (function(){
+        var formLoadTime = Date.now();
+        var robotChecked = false;
+
+        // Set form time on load
+        document.getElementById('form_time').value = formLoadTime;
+
+        window.toggleRobot = function() {
+            if (robotChecked) return;
+            var check = document.getElementById('robotCheck');
+            check.classList.add('loading');
+            console.log('[register] robot check clicked, verifying...');
+            // Simulate verification delay (feels like reCAPTCHA)
+            setTimeout(function(){
+                check.classList.remove('loading');
+                check.classList.add('checked');
+                robotChecked = true;
+                // Generate human token (timestamp + simple hash)
+                var token = btoa(formLoadTime + '|' + (Date.now() - formLoadTime) + '|human');
+                document.getElementById('human_token').value = token;
+                document.getElementById('err-robot').classList.remove('show');
+                console.log('[register] robot verified, token set');
+            }, 600);
+        };
+
+        var form = document.getElementById('register-form');
+        form.addEventListener('submit', function(e){
+            console.log('[register] submit event fired');
+            var valid = validateForm();
+            // Check robot
+            if (!robotChecked) {
+                console.log('[register] robot not checked, blocking');
+                document.getElementById('err-robot').classList.add('show');
+                valid = false;
+            }
+            if (!valid) {
+                console.log('[register] validation failed, preventing submit');
+                e.preventDefault();
+                return false;
+            }
+            console.log('[register] all valid, submitting to server...');
+            // Disable button AFTER a tick so it does not cancel the submit
+            var btn = document.getElementById('btn-submit');
+            setTimeout(function(){
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+                btn.textContent = 'Creazione account...';
+            }, 10);
+        });
     })();
     </script>
 </body>
