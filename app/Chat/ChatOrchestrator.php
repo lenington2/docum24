@@ -277,6 +277,8 @@ CONTESTO:
             $prompt .= "\n\nL'utente è nuovo. Dai il benvenuto e chiedi il tipo di attività/business.";
         }
 
+        $prompt .= \App\Support\LangInstruction::for($user);
+
         return $prompt;
     }
 

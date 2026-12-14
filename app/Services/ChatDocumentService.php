@@ -106,7 +106,7 @@ REGOLE CRITICHE:
 - Cita sempre il nome del documento: 'Nel documento X...'
 - Rispondi in italiano con tono professionale
 
-{$indice}{$avisoFailed}";
+{$indice}{$avisoFailed}" . \App\Support\LangInstruction::for($user);
 
         // Construir mensajes
         $messages = [];

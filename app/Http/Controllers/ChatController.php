@@ -270,6 +270,7 @@ Per domande informative su COME fare qualcosa, aggiungi alla fine: " Vuoi che ap
 - domanda su tipologia → action: suggerisci_tipologia
 - domanda su progetto  → action: suggerisci_progetto';
 
+        $langRule = \App\Support\LangInstruction::for($user);
         $systemPrompt = "Sei Docum24 AI, l'assistente per la gestione documentale di {$user->name}.
 
 REGOLE FONDAMENTALI:
@@ -295,7 +296,7 @@ AZIONI DISPONIBILI:
 
 FORMATO RISPOSTA — SOLO JSON:
 {
-  \"message\": \"risposta in italiano\",
+  \"message\": \"risposta nella lingua dell'utente\",
   \"action\": \"nome_azione\",
   \"params\": {}
 }
@@ -304,7 +305,7 @@ FORMATO RISPOSTA — SOLO JSON:
 
 {$onboardingBlock}
 
-{$contexto}";
+{$contexto}{$langRule}";
 
        $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'x-api-key'         => config('services.anthropic.key'),
@@ -470,6 +471,7 @@ FORMATO RISPOSTA — SOLO JSON:
         }
 
         // 4. System prompt DeepSearch
+        $langRule = \App\Support\LangInstruction::for($user);
         $systemPrompt = "Sei Docum24 AI in modalità DeepSearch per {$user->name}.
 
 REGOLE:
@@ -488,7 +490,7 @@ FORMATO RISPOSTA:
 }
 
 {$contexto}
-{$deepContext}";
+{$deepContext}{$langRule}";
 
         $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'x-api-key'         => config('services.anthropic.key'),

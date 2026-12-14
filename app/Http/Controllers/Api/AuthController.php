@@ -42,4 +42,15 @@ class AuthController extends Controller
     {
         return response()->json($request->user());
     }
+
+    public function updateLang(Request $request)
+    {
+        $data = $request->validate([
+            'lang' => 'required|string|in:it,en,es',
+        ]);
+        $user = $request->user();
+        $user->lang = $data['lang'];
+        $user->save();
+        return response()->json(['ok' => true, 'lang' => $user->lang]);
+    }
 }

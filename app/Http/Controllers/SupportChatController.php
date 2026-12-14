@@ -68,9 +68,9 @@ User: \"come funziona il deepSearch?\" → {\"response\": \"DeepSearch ti permet
 
 FORMATO:
 {
-  \"response\": \"risposta in italiano\",
+  \"response\": \"risposta nella lingua dell\'utente\",
   \"action\": \"nome_azione o nessuna\"
-}";
+}" . \App\Support\LangInstruction::for($request->input('lang', $user->lang ?? 'it'));
 
         $historial[] = ['role' => 'user', 'content' => $message];
 

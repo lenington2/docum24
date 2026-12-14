@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Auth
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::post('/user/lang', [AuthController::class, 'updateLang']);
 
     // Tokens / Plan
     Route::get('/user/tokens', function () {
