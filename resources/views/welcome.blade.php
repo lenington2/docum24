@@ -362,16 +362,15 @@
             z-index: 4;
             width: 70px;
             height: 70px;
-            animation: iconSpin3D 20s linear infinite, iconFloat 5s ease-in-out infinite;
+            animation: iconSpin3D 20s linear infinite;
             filter: drop-shadow(0 10px 30px rgba(245,48,3,0.3));
         }
         @keyframes iconSpin3D {
-            0% { transform: translateX(-50%) rotateY(0deg); }
-            100% { transform: translateX(-50%) rotateY(360deg); }
-        }
-        @keyframes iconFloat {
-            0%,100% { margin-top: 0; }
-            50% { margin-top: -12px; }
+            0% { transform: translateX(-50%) rotateY(0deg) translateY(0); }
+            25% { transform: translateX(-50%) rotateY(90deg) translateY(-6px); }
+            50% { transform: translateX(-50%) rotateY(180deg) translateY(0); }
+            75% { transform: translateX(-50%) rotateY(270deg) translateY(6px); }
+            100% { transform: translateX(-50%) rotateY(360deg) translateY(0); }
         }
 
         /* 3D Wireframe Section */
@@ -390,39 +389,28 @@
             z-index: 2;
             text-align: center;
         }
-        .mascot-wrap {
-            position: relative;
-            margin: 0 auto 1.2rem;
-            width: 220px;
+        .docum24-mascot-widget {
+            --mascot-bg: transparent; --mascot-size: 280px; --body-color: #F53003;
+            position: relative; width: 100%; max-width: var(--mascot-size);
+            background: var(--mascot-bg); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; user-select: none;
+            cursor: pointer; margin: 0 auto 1rem; box-sizing: border-box;
         }
-        .mascot-img {
-            width: 220px;
-            height: auto;
-            display: block;
-            margin: 0 auto;
-            animation: mascotFloat 3s ease-in-out infinite;
-            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.12));
-            transition: transform 0.3s ease;
-        }
-        .mascot-img:hover {
-            transform: scale(1.05) rotate(-3deg);
-        }
-        .mascot-shadow-floor {
-            width: 120px;
-            height: 16px;
-            margin: -8px auto 0;
-            background: radial-gradient(ellipse, rgba(0,0,0,0.1) 0%, transparent 70%);
-            border-radius: 50%;
-            animation: mascotShadow 3s ease-in-out infinite;
-        }
-        @keyframes mascotFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-12px); }
-        }
-        @keyframes mascotShadow {
-            0%, 100% { transform: scaleX(1); opacity: 1; }
-            50% { transform: scaleX(0.8); opacity: 0.6; }
-        }
+        .docum24-float-layer { position: relative; width: 100%; animation: docum24-float 3.4s ease-in-out infinite; will-change: transform; }
+        .docum24-tilt-layer { position: relative; width: 100%; transition: transform 0.15s ease-out; will-change: transform; }
+        .docum24-hover-layer { position: relative; width: 100%; transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); will-change: transform; }
+        .docum24-mascot-widget:hover .docum24-hover-layer { transform: scale(1.06) rotate(-3deg); }
+        .docum24-img { display: block; width: 100%; height: auto; pointer-events: none; }
+        .docum24-eye { position: absolute; top: 36.2%; width: 11.2%; aspect-ratio: 1/1.15; border-radius: 50%; overflow: hidden; pointer-events: none; }
+        .docum24-eye--left { left: 38.2%; }
+        .docum24-eye--right { left: 59.0%; }
+        .docum24-pupil { position: absolute; top: 22%; left: 22%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.35) 18%, rgba(20,10,10,0.38) 22%, rgba(15,5,5,0.48) 100%); transition: transform 0.08s ease-out; will-change: transform; }
+        .docum24-eyelid { position: absolute; inset: -4%; background: radial-gradient(circle at 50% 30%, #ff4d24 0%, var(--body-color) 75%); border-radius: 50%; transform-origin: top center; transform: scaleY(0); opacity: 0; will-change: transform, opacity; }
+        .docum24-mascot-widget.is-blinking .docum24-eyelid { animation: docum24-blink 0.24s cubic-bezier(0.4,0,0.2,1) forwards; }
+        .docum24-shadow { width: 52%; height: 16px; margin-top: -12px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(245,48,3,0.22) 0%, rgba(0,0,0,0.14) 45%, rgba(0,0,0,0) 75%); animation: docum24-shadow-pulse 3.4s ease-in-out infinite; will-change: transform, opacity; pointer-events: none; }
+        @keyframes docum24-float { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-12px,0); } }
+        @keyframes docum24-shadow-pulse { 0%, 100% { transform: scale3d(1,1,1); opacity: 0.85; } 50% { transform: scale3d(0.76,0.76,1); opacity: 0.45; } }
+        @keyframes docum24-blink { 0% { transform: scaleY(0); opacity: 0.9; } 45%, 55% { transform: scaleY(1.05); opacity: 1; } 100% { transform: scaleY(0); opacity: 0.9; } }
         .sec-3d-title {
             font-size: clamp(1.8rem, 3vw, 2.6rem);
             font-weight: 600;
@@ -1188,6 +1176,7 @@
 
         <!-- VISUAL -->
         <div class="hero-visual-wrap fu3">
+            <img src="{{ asset('images/icon-512x512.png') }}" alt="" class="hero-icon-3d">
             <div class="hero-glow"></div>
             
             <!-- Floating stats -->
@@ -1319,9 +1308,17 @@
     <!-- MASCOT SECTION -->
     <section class="section-3d">
         <div class="section-3d-content">
-            <div class="mascot-wrap">
-                <img src="{{ asset('images/docu-mascot.png') }}" alt="Docu - Assistente Docum24" class="mascot-img">
-                <div class="mascot-shadow-floor"></div>
+            <div class="docum24-mascot-widget" id="docum24Mascot">
+                <div class="docum24-float-layer">
+                    <div class="docum24-tilt-layer" data-tilt>
+                        <div class="docum24-hover-layer">
+                            <img src="{{ asset('images/docu-mascot.png') }}" alt="Docu - Assistente Docum24" class="docum24-img" draggable="false">
+                            <div class="docum24-eye docum24-eye--left"><div class="docum24-pupil" data-pupil></div><div class="docum24-eyelid"></div></div>
+                            <div class="docum24-eye docum24-eye--right"><div class="docum24-pupil" data-pupil></div><div class="docum24-eyelid"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="docum24-shadow"></div>
             </div>
             <h2 class="sec-3d-title">La tua azienda,<br><em>potenziata dall'AI.</em></h2>
             <p class="sec-3d-sub">Ciao! Sono Docu, il tuo assistente documentale.</p>
@@ -1627,6 +1624,32 @@
 if (!localStorage.getItem('cookie_ok')) {
     document.getElementById('cookie-banner').style.display = 'flex';
 }
+</script>
+
+
+<!-- Mascot Eye Tracking & Blink -->
+<script>
+(function(){
+    var w = document.getElementById('docum24Mascot');
+    if (!w) return;
+    var tl = w.querySelector('[data-tilt]'), ps = w.querySelectorAll('[data-pupil]');
+    var MP = 4, MT = 5, px = 0, py = 0, tk = false;
+    function up() {
+        var r = w.getBoundingClientRect(), cx = r.left+r.width/2, cy = r.top+r.height*0.4;
+        var nx = Math.max(-1,Math.min(1,(px-cx)/(innerWidth*0.45)));
+        var ny = Math.max(-1,Math.min(1,(py-cy)/(innerHeight*0.45)));
+        ps.forEach(function(p){p.style.transform='translate3d('+(nx*MP).toFixed(2)+'px,'+(ny*MP).toFixed(2)+'px,0)';});
+        tl.style.transform='perspective(600px) rotateX('+(-ny*MT*0.6).toFixed(2)+'deg) rotateY('+(nx*MT*0.8).toFixed(2)+'deg) rotateZ('+(nx*MT).toFixed(2)+'deg)';
+        tk=false;
+    }
+    function mv(e){var p=e.touches?e.touches[0]:e;px=p.clientX;py=p.clientY;if(!tk){requestAnimationFrame(up);tk=true;}}
+    addEventListener('mousemove',mv,{passive:true});
+    addEventListener('touchmove',mv,{passive:true});
+    document.addEventListener('mouseleave',function(){ps.forEach(function(p){p.style.transform='translate3d(0,0,0)';});tl.style.transform='perspective(600px) rotateX(0) rotateY(0) rotateZ(0)';});
+    w.addEventListener('touchstart',function(){w.classList.add('is-excited');setTimeout(function(){w.classList.remove('is-excited');},450);},{passive:true});
+    function bk(){w.classList.remove('is-blinking');void w.offsetWidth;w.classList.add('is-blinking');setTimeout(bk,3000+Math.random()*1000);}
+    setTimeout(bk,2500);
+})();
 </script>
 
 </body>
