@@ -412,7 +412,7 @@
         .docum24-mascot-widget:hover .docum24-arm--right,
         .docum24-mascot-widget.is-excited .docum24-arm--right { animation: docum24-arm-excited 0.65s ease-in-out 2; }
         /* Eyes */
-        .docum24-eye { position: absolute; z-index: 3; top: 36.2%; width: 11.2%; aspect-ratio: 1/1.15; border-radius: 50%; overflow: hidden; pointer-events: none; }
+        .docum24-eye { position: absolute; z-index: 3; top: 33%; width: 11.2%; aspect-ratio: 1/1.15; border-radius: 50%; overflow: hidden; pointer-events: none; }
         .docum24-eye--left { left: 38.2%; }
         .docum24-eye--right { left: 59.0%; }
         .docum24-pupil { position: absolute; top: 22%; left: 22%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.35) 18%, rgba(20,10,10,0.38) 22%, rgba(15,5,5,0.48) 100%); transition: transform 0.08s ease-out; will-change: transform; }
@@ -454,6 +454,22 @@
             color: var(--mid);
         }
 
+
+        /* Hero Waving Mascot */
+        .hero-mascot-wave {
+            position: relative;
+            width: 160px;
+            margin: 0 auto 1rem;
+            animation: hwFloat 3s ease-in-out infinite;
+        }
+        .hw-layer { display: block; width: 100%; height: auto; pointer-events: none; }
+        .hw-overlay { position: absolute; inset: 0; }
+        .hw-arm-left { z-index: 2; transform-origin: 29.5% 49%; animation: hwWave 1.2s ease-in-out infinite; }
+        .hw-arm-right { z-index: 1; transform-origin: 76.5% 51.5%; animation: hwSway 3.5s ease-in-out infinite; }
+        @keyframes hwFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes hwWave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(12deg); } 50% { transform: rotate(-5deg); } 75% { transform: rotate(10deg); } }
+        @keyframes hwSway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(4deg); } }
+        @media(max-width:800px) { .hero-mascot-wave { width: 120px; } }
         @media(max-width:800px) {
             .hero-visual-wrap { display: none; }
             .section-3d { min-height: 350px; padding: 4rem 1.5rem; }
@@ -1196,6 +1212,13 @@
             </div>
         </div>
 
+
+            <!-- Docu Mascot Waving in Hero -->
+            <div class="hero-mascot-wave">
+                <img src="{{ asset('images/docu-wave-body.png') }}" class="hw-layer" draggable="false" alt="">
+                <img src="{{ asset('images/docu-wave-arm-right.png') }}" class="hw-layer hw-overlay hw-arm-right" draggable="false" alt="">
+                <img src="{{ asset('images/docu-wave-arm-left.png') }}" class="hw-layer hw-overlay hw-arm-left" draggable="false" alt="">
+            </div>
         <!-- VISUAL -->
         <div class="hero-visual-wrap fu3">
             <img src="{{ asset('images/icon-512x512.png') }}" alt="" class="hero-icon-3d">
@@ -1334,9 +1357,7 @@
                 <div class="docum24-float-layer">
                     <div class="docum24-tilt-layer" data-tilt>
                         <div class="docum24-hover-layer">
-                            <img src="{{ asset('images/docu-wave-body.png') }}" alt="Docu - Assistente Docum24" class="docum24-layer" draggable="false">
-                            <img src="{{ asset('images/docu-wave-arm-right.png') }}" alt="" aria-hidden="true" class="docum24-layer docum24-layer--overlay docum24-arm--right" draggable="false">
-                            <img src="{{ asset('images/docu-wave-arm-left.png') }}" alt="" aria-hidden="true" class="docum24-layer docum24-layer--overlay docum24-arm--left" draggable="false">
+                            <img src="{{ asset('images/docu-mascot.png') }}" alt="Docu - Assistente Docum24" class="docum24-layer" draggable="false">
                             <div class="docum24-eye docum24-eye--left"><div class="docum24-pupil" data-pupil></div><div class="docum24-eyelid"></div></div>
                             <div class="docum24-eye docum24-eye--right"><div class="docum24-pupil" data-pupil></div><div class="docum24-eyelid"></div></div>
                         </div>
