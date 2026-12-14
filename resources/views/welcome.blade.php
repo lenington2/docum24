@@ -457,9 +457,11 @@
 
         /* Hero Waving Mascot */
         .hero-mascot-wave {
-            position: relative;
-            width: 160px;
-            margin: 0 auto 1rem;
+            position: absolute;
+            top: -30px;
+            right: -20px;
+            width: 130px;
+            z-index: 5;
             animation: hwFloat 3s ease-in-out infinite;
         }
         .hw-layer { display: block; width: 100%; height: auto; pointer-events: none; }
@@ -1212,13 +1214,6 @@
             </div>
         </div>
 
-
-            <!-- Docu Mascot Waving in Hero -->
-            <div class="hero-mascot-wave">
-                <img src="{{ asset('images/docu-wave-body.png') }}" class="hw-layer" draggable="false" alt="">
-                <img src="{{ asset('images/docu-wave-arm-right.png') }}" class="hw-layer hw-overlay hw-arm-right" draggable="false" alt="">
-                <img src="{{ asset('images/docu-wave-arm-left.png') }}" class="hw-layer hw-overlay hw-arm-left" draggable="false" alt="">
-            </div>
         <!-- VISUAL -->
         <div class="hero-visual-wrap fu3">
             <img src="{{ asset('images/icon-512x512.png') }}" alt="" class="hero-icon-3d">
