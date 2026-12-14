@@ -410,6 +410,70 @@
         @keyframes docum24-arm-pendulum { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(4.5deg); } }
         @keyframes docum24-arm-excited { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-9deg); } 75% { transform: rotate(5deg); } }
         @keyframes docum24-blink { 0% { transform: scaleY(0); opacity: 0.9; } 45%, 55% { transform: scaleY(1.05); opacity: 1; } 100% { transform: scaleY(0); opacity: 0.9; } }
+
+        /* Floating Docu Support Button */
+        .docu-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 150;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .docu-fab:hover { transform: scale(1.1); }
+        .docu-fab-img {
+            width: 80px;
+            height: auto;
+            filter: drop-shadow(0 6px 20px rgba(0,0,0,0.18));
+            animation: docuFabBob 3s ease-in-out infinite;
+        }
+        .docu-fab-pulse {
+            position: absolute;
+            top: -4px; right: -4px;
+            width: 18px; height: 18px;
+            background: #10b981;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            animation: docuFabPulse 2s ease-in-out infinite;
+        }
+        .docu-fab-tooltip {
+            position: absolute;
+            right: 90px;
+            bottom: 20px;
+            background: #fff;
+            color: #1b1b18;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateX(10px);
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+        .docu-fab-tooltip::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 6px solid transparent;
+            border-left-color: #fff;
+        }
+        .docu-fab:hover .docu-fab-tooltip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        @keyframes docuFabBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes docuFabPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
         @media (prefers-reduced-motion: reduce) {
             .docum24-float-layer, .docum24-shadow, .docum24-arm--left, .docum24-arm--right { animation: none !important; }
             .docum24-tilt-layer, .docum24-hover-layer, .docum24-pupil { transition: none; }
@@ -1587,6 +1651,14 @@
         </div>
     </div>
 
+
+
+    <!-- Docu Support Floating Button -->
+    <div class="docu-fab" id="docuFab" onclick="window.location.href='https://app.docum24.com'">
+        <div class="docu-fab-tooltip">Ciao! Come posso aiutarti?</div>
+        <div class="docu-fab-pulse"></div>
+        <img src="{{ asset('images/docu-support.png') }}" alt="Chatta con Docu" class="docu-fab-img">
+    </div>
 
     <!-- FOOTER -->
     <footer>
