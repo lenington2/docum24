@@ -14,8 +14,18 @@ class CreateNewUser implements CreatesNewUsers
 
     public function create(array $input): User
     {
+        \Illuminate\Support\Facades\Log::info('Register attempt', [
+            'email' => $input['email'] ?? 'none',
+            'honeypot' => $input['website'] ?? 'empty',
+            'ip' => request()->ip(),
+        ]);
+
         // Honeypot — si viene relleno es un bot
         if (!empty($input['website'])) {
+            \Illuminate\Support\Facades\Log::warning('Register blocked by honeypot', [
+                'email' => $input['email'] ?? 'none',
+                'website_value' => $input['website'],
+            ]);
             abort(403);
         }
 
