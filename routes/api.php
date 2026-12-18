@@ -35,17 +35,6 @@ Route::post('/auth/{provider}/token', [\App\Http\Controllers\Api\SocialAuthContr
 // Landing chatbot (público, rate limited)
 Route::post("/landing-chat", [\App\Http\Controllers\LandingChatController::class, "send"]);
 
-// Diagnóstico temporal de límites de subida (quitar tras verificar)
-Route::get('/_limits', function () {
-    return response()->json([
-        'php_version'         => PHP_VERSION,
-        'sapi'               => PHP_SAPI,
-        'upload_max_filesize' => ini_get('upload_max_filesize'),
-        'post_max_size'      => ini_get('post_max_size'),
-        'memory_limit'       => ini_get('memory_limit'),
-        'max_execution_time' => ini_get('max_execution_time'),
-    ]);
-});
 
 Route::post("/contact", [\App\Http\Controllers\ContactFormController::class, "send"]);
 

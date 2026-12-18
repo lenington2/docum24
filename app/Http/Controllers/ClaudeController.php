@@ -27,7 +27,7 @@ class ClaudeController extends Controller
     {
         $request->validate([
             'archivos'    => 'required|array|max:10',
-            'archivos.*'  => 'file|max:20480',
+            'archivos.*'  => 'file|max:51200',
             'proyecto_id' => 'required|exists:proyectos,id',
         ]);
 

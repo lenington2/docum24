@@ -20,9 +20,16 @@ class ClaudeService
     public function analizarDocumento(string $filePath, string $mimeType): array
     {
         try {
-            $fileContent = base64_encode(Storage::disk('local')->get($filePath));
-
             $mediaType = $this->normalizeMediaType($mimeType);
+
+            // Anthropic limita i documenti a ~32MB: oltre, saltiamo l'analisi IA (il file si carica lo stesso, senza categoria)
+            $rawSize  = Storage::disk('local')->size($filePath);
+            $isBinary = $mediaType === 'application/pdf'
+                || in_array($mediaType, ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+            if ($isBinary && $rawSize > 30 * 1024 * 1024) {
+                \Illuminate\Support\Facades\Log::warning('Documento troppo grande per analisi IA (>30MB), salvato senza categoria', ['size' => $rawSize, 'mime' => $mediaType]);
+                return $this->resultadoFallback();
+            }
 
             $prompt = "Analizza questo documento e rispondi SOLO con un JSON valido, senza markdown, senza backtick, senza spiegazioni extra. Il JSON deve avere esattamente questi campi:
 {
@@ -37,6 +44,7 @@ class ClaudeService
 
             if ($mediaType === 'application/pdf') {
                 // PDF → mandarlo nativo a Claude
+                $fileContent = base64_encode(Storage::disk('local')->get($filePath));
                 $content[] = [
                     'type'   => 'document',
                     'source' => [
@@ -47,6 +55,7 @@ class ClaudeService
                 ];
             } elseif (in_array($mediaType, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])) {
                 // Imágenes → mandarlo nativo a Claude
+                $fileContent = base64_encode(Storage::disk('local')->get($filePath));
                 $content[] = [
                     'type'   => 'image',
                     'source' => [

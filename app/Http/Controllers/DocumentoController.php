@@ -102,7 +102,7 @@ class DocumentoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'archivo'          => 'required|file|max:20480',
+            'archivo'          => 'required|file|max:51200',
             'proyecto_id'      => 'required|exists:proyectos,id',
             'categoria_id'     => 'required|exists:categorias,id',
             'tipologia_id'     => 'required|exists:tipologias,id',
