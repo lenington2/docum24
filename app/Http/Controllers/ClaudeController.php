@@ -59,9 +59,27 @@ class ClaudeController extends Controller
 
         foreach ($request->file('archivos') as $file) {
             try {
+                $nombre = $file->getClientOriginalName();
+
+                // Validación de duplicado por contenido (hash) dentro del mismo proyecto
+                $hash = @hash_file('sha256', $file->getRealPath()) ?: null;
+                if ($hash) {
+                    $dup = Documento::where('proyecto_id', $proyecto->id)
+                        ->where('hash', $hash)
+                        ->first();
+                    if ($dup) {
+                        $resultados[] = [
+                            'success'   => false,
+                            'duplicate' => true,
+                            'nombre'    => $nombre,
+                            'existing'  => $dup->nombre,
+                        ];
+                        continue;
+                    }
+                }
+
                 $path     = $file->store("proyectos/{$proyecto->id}", 'local');
                 $mimeType = $file->getMimeType();
-                $nombre   = $file->getClientOriginalName();
 
                 $analisis = $this->claude->analizarDocumento($path, $mimeType);
 
@@ -81,7 +99,8 @@ class ClaudeController extends Controller
                     'fecha_scadenza'  => $analisis['data_scadenza'],
                     'categoria_ia'    => $analisis['categoria'],
                     'tipologia_ia'    => $analisis['tipologia'],
-                    'estado'          => $analisis['success'] ? 'completado' : 'error',
+                    'hash'            => $hash,
+                    'estado'          => ($analisis['success'] || !empty($analisis['oversized'])) ? 'completado' : 'error',
                 ]);
                 
                 // Extraer texto del documento
@@ -107,6 +126,7 @@ class ClaudeController extends Controller
                     'mime_type' => $mimeType,
                     'fecha_scadenza' => $analisis['data_scadenza'],
                     'descrizione' => $analisis['descrizione'],
+                    'oversized' => !empty($analisis['oversized']),
                 ];
             } catch (\Exception $e) {
                 Log::error('Error procesando archivo', ['error' => $e->getMessage()]);

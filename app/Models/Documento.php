@@ -12,6 +12,7 @@ class Documento extends Model
         'categoria_id',
         'user_id',
         'is_private',
+        'hash',
         'nombre',
         'archivo',
         'mime_type',

@@ -28,7 +28,7 @@ class ClaudeService
                 || in_array($mediaType, ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
             if ($isBinary && $rawSize > 30 * 1024 * 1024) {
                 \Illuminate\Support\Facades\Log::warning('Documento troppo grande per analisi IA (>30MB), salvato senza categoria', ['size' => $rawSize, 'mime' => $mediaType]);
-                return $this->resultadoFallback();
+                return $this->resultadoFallback(true);
             }
 
             $prompt = "Analizza questo documento e rispondi SOLO con un JSON valido, senza markdown, senza backtick, senza spiegazioni extra. Il JSON deve avere esattamente questi campi:
@@ -154,10 +154,11 @@ class ClaudeService
         return $map[$mimeType] ?? 'unsupported';
     }
 
-    private function resultadoFallback(): array
+    private function resultadoFallback(bool $oversized = false): array
     {
         return [
             'success'        => false,
+            'oversized'      => $oversized,
             'categoria'      => 'Senza Categoria',
             'tipologia'      => 'Altro',
             'data_documento' => null,
