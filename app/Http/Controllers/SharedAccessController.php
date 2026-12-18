@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class SharedAccessController extends Controller
@@ -412,13 +413,19 @@ class SharedAccessController extends Controller
 
         $data = $request->validate([
             'message'     => 'required|string|max:2000',
-            'ids'         => 'required|array|min:1|max:20',
+            'ids'         => 'nullable|array|max:20',
             'ids.*'       => 'integer',
             'historial'   => 'nullable|array',
             'lang'        => 'nullable|string|in:it,en,es',
         ]);
 
-        // Solo documenti dentro i progetti condivisi, del proprietario e non privati
+        // Senza file selezionati → modalità CATALOGO (cerca/elenca/riassume dai metadati)
+        if (empty($data['ids'])) {
+            $r = $this->catalogReply($share, $data['message'], $data['historial'] ?? [], $data['lang'] ?? null);
+            return response()->json(['success' => true, 'response' => $r['response']]);
+        }
+
+        // Con file selezionati → chat sul CONTENUTO
         $docs = Documento::whereIn('id', $data['ids'])
             ->where('user_id', $share->user_id)
             ->get();
@@ -439,6 +446,67 @@ class SharedAccessController extends Controller
             'response' => $result['response'],
             'meta'     => $result['meta'] ?? null,
         ]);
+    }
+
+    // Risposta basata sull'elenco dei documenti condivisi (nomi/categorie/descrizioni)
+    private function catalogReply(SharedAccess $share, string $message, array $historial, ?string $lang): array
+    {
+        $lines = [];
+        foreach ($share->proyecto_ids ?? [] as $pid) {
+            $proy = Proyecto::find($pid);
+            if (!$proy || $proy->is_private) continue;
+            $lines[] = "PROGETTO: {$proy->nombre}";
+            $cats = Categoria::where('proyecto_id', $pid)
+                ->where(function ($q) { $q->where('is_private', false)->orWhereNull('is_private'); })
+                ->get();
+            foreach ($cats as $cat) {
+                $docs = Documento::where('categoria_id', $cat->id)
+                    ->where(function ($q) { $q->where('is_private', false)->orWhereNull('is_private'); })
+                    ->get();
+                foreach ($docs as $d) {
+                    $fecha = $d->fecha_documento ? ' | ' . $d->fecha_documento : '';
+                    $desc  = $d->descripcion ? ' | ' . mb_substr($d->descripcion, 0, 160) : '';
+                    $lines[] = "- {$d->nombre} [{$cat->nombre}]{$fecha}{$desc}";
+                }
+            }
+        }
+        $catalogo = count($lines) ? implode("\n", $lines) : '(nessun documento)';
+
+        $system = "Sei l'assistente di Docum24 per dei documenti condivisi. "
+            . "Aiuti l'utente a cercare file, a sapere in quale progetto/categoria si trovano e a fare brevi riepiloghi, "
+            . "basandoti SOLO sull'elenco qui sotto (nomi, categorie e descrizioni). "
+            . "Non inventare contenuti non presenti nell'elenco. "
+            . "Se l'utente vuole il dettaglio del CONTENUTO di un file, digli di selezionarlo con la casella accanto al file e richiedere.\n\n"
+            . "ELENCO DOCUMENTI:\n{$catalogo}"
+            . \App\Support\LangInstruction::for($lang ?: 'it');
+
+        $messages = [];
+        foreach ($historial as $m) {
+            if (!empty($m['role']) && !empty($m['content'])) {
+                $messages[] = ['role' => $m['role'], 'content' => $m['content']];
+            }
+        }
+        $messages[] = ['role' => 'user', 'content' => $message];
+
+        try {
+            $resp = Http::withHeaders([
+                    'x-api-key'         => config('services.anthropic.key'),
+                    'anthropic-version' => '2023-06-01',
+                    'content-type'      => 'application/json',
+                ])
+                ->timeout(40)
+                ->post('https://api.anthropic.com/v1/messages', [
+                    'model'      => 'claude-haiku-4-5-20251001',
+                    'max_tokens' => 800,
+                    'system'     => $system,
+                    'messages'   => $messages,
+                ]);
+            $text = $resp->json('content.0.text');
+            return ['response' => $text ?: 'Mi dispiace, non ho una risposta.'];
+        } catch (\Exception $e) {
+            Log::error('shared catalog chat error: ' . $e->getMessage());
+            return ['response' => 'Errore nel servizio AI. Riprova.'];
+        }
     }
 
     private function docEsPrivado(Documento $doc): bool
