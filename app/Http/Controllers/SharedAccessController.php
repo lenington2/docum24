@@ -422,7 +422,7 @@ class SharedAccessController extends Controller
         // Senza file selezionati → modalità CATALOGO (cerca/elenca/riassume dai metadati)
         if (empty($data['ids'])) {
             $r = $this->catalogReply($share, $data['message'], $data['historial'] ?? [], $data['lang'] ?? null);
-            return response()->json(['success' => true, 'response' => $r['response']]);
+            return response()->json(['success' => true, 'response' => $r['response'], 'open_file' => $r['open_file'] ?? null]);
         }
 
         // Con file selezionati → chat sul CONTENUTO
@@ -466,17 +466,19 @@ class SharedAccessController extends Controller
                 foreach ($docs as $d) {
                     $fecha = $d->fecha_documento ? ' | ' . $d->fecha_documento : '';
                     $desc  = $d->descripcion ? ' | ' . mb_substr($d->descripcion, 0, 160) : '';
-                    $lines[] = "- {$d->nombre} [{$cat->nombre}]{$fecha}{$desc}";
+                    $lines[] = "(#{$d->id}) {$d->nombre} [{$cat->nombre}]{$fecha}{$desc}";
                 }
             }
         }
         $catalogo = count($lines) ? implode("\n", $lines) : '(nessun documento)';
 
         $system = "Sei l'assistente di Docum24 per dei documenti condivisi. "
-            . "Aiuti l'utente a cercare file, a sapere in quale progetto/categoria si trovano e a fare brevi riepiloghi, "
-            . "basandoti SOLO sull'elenco qui sotto (nomi, categorie e descrizioni). "
-            . "Non inventare contenuti non presenti nell'elenco. "
-            . "Se l'utente vuole il dettaglio del CONTENUTO di un file, digli di selezionarlo con la casella accanto al file e richiedere.\n\n"
+            . "Aiuti a cercare file, dire in quale progetto/categoria si trovano, aprirli e fare brevi riepiloghi, "
+            . "basandoti SOLO sull'elenco qui sotto (ogni file ha un id tra parentesi come (#12)). "
+            . "Non inventare contenuti non presenti. Per il dettaglio del CONTENUTO di un file, invita a selezionarlo con la casella.\n\n"
+            . "Rispondi SEMPRE e SOLO con un JSON valido, senza markdown, con questi campi:\n"
+            . "{\"reply\": \"testo per l'utente\", \"open_file_id\": <id numerico del file se l'utente chiede di APRIRE/VEDERE/MOSTRARE un file specifico, altrimenti null>}\n"
+            . "Quando apri un file, nel reply conferma brevemente quale file stai aprendo.\n\n"
             . "ELENCO DOCUMENTI:\n{$catalogo}"
             . \App\Support\LangInstruction::for($lang ?: 'it');
 
@@ -497,15 +499,33 @@ class SharedAccessController extends Controller
                 ->timeout(40)
                 ->post('https://api.anthropic.com/v1/messages', [
                     'model'      => 'claude-haiku-4-5-20251001',
-                    'max_tokens' => 800,
+                    'max_tokens' => 900,
                     'system'     => $system,
                     'messages'   => $messages,
                 ]);
-            $text = $resp->json('content.0.text');
-            return ['response' => $text ?: 'Mi dispiace, non ho una risposta.'];
+
+            $raw = $resp->json('content.0.text') ?: '';
+            $reply = $raw;
+            $openFile = null;
+
+            if (preg_match('/\{.*\}/s', $raw, $mm)) {
+                $parsed = json_decode($mm[0], true);
+                if (is_array($parsed)) {
+                    $reply = $parsed['reply'] ?? $raw;
+                    $fid = $parsed['open_file_id'] ?? null;
+                    if ($fid) {
+                        $doc = Documento::find((int) $fid);
+                        if ($doc && $share->hasAccessTo($doc->proyecto_id) && !$this->docEsPrivado($doc)) {
+                            $openFile = ['id' => $doc->id, 'nombre' => $doc->nombre, 'mime_type' => $doc->mime_type];
+                        }
+                    }
+                }
+            }
+
+            return ['response' => $reply ?: 'Mi dispiace, non ho una risposta.', 'open_file' => $openFile];
         } catch (\Exception $e) {
             Log::error('shared catalog chat error: ' . $e->getMessage());
-            return ['response' => 'Errore nel servizio AI. Riprova.'];
+            return ['response' => 'Errore nel servizio AI. Riprova.', 'open_file' => null];
         }
     }
 
