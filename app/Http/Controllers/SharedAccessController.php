@@ -529,6 +529,83 @@ class SharedAccessController extends Controller
         }
     }
 
+    // Report dei documenti condivisi in CSV o PDF
+    public function sharedReport(Request $request, string $token)
+    {
+        $share = SharedAccess::where('token', $token)->first();
+        if (!$share || !$share->isValid()) {
+            return response()->json(['message' => 'Accesso non autorizzato'], 403);
+        }
+
+        $format = $request->query('format', 'pdf') === 'csv' ? 'csv' : 'pdf';
+        $nonPrivate = function ($q) { $q->where('is_private', false)->orWhereNull('is_private'); };
+
+        // Raccogli i documenti condivisi (non privati) raggruppati per progetto/categoria
+        $grupos = [];
+        foreach ($share->proyecto_ids ?? [] as $pid) {
+            $proy = Proyecto::find($pid);
+            if (!$proy || $proy->is_private) continue;
+            $cats = Categoria::where('proyecto_id', $pid)->where($nonPrivate)->get();
+            $catData = [];
+            foreach ($cats as $cat) {
+                $docs = Documento::where('categoria_id', $cat->id)->where($nonPrivate)->with('tipologia')->get();
+                if ($docs->isEmpty()) continue;
+                $catData[] = ['categoria' => $cat->nombre, 'docs' => $docs];
+            }
+            if ($catData) $grupos[] = ['proyecto' => $proy->nombre, 'cats' => $catData];
+        }
+
+        $fname = 'report_' . now()->format('Ymd_His');
+
+        if ($format === 'csv') {
+            $out = "\xEF\xBB\xBF"; // BOM per Excel
+            $out .= "Progetto,Categoria,Tipologia,Nome,Data,Descrizione\n";
+            $esc = fn($v) => '"' . str_replace('"', '""', (string) $v) . '"';
+            foreach ($grupos as $g) {
+                foreach ($g['cats'] as $c) {
+                    foreach ($c['docs'] as $d) {
+                        $out .= implode(',', [
+                            $esc($g['proyecto']), $esc($c['categoria']),
+                            $esc($d->tipologia->nombre ?? ''), $esc($d->nombre),
+                            $esc($d->fecha_documento ?? ''), $esc($d->descripcion ?? ''),
+                        ]) . "\n";
+                    }
+                }
+            }
+            return response($out, 200, [
+                'Content-Type'        => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="' . $fname . '.csv"',
+            ]);
+        }
+
+        // PDF via markdown + ReporteGeneratorService (Dompdf)
+        $md = "# Report documenti condivisi\n\n";
+        $total = 0;
+        foreach ($grupos as $g) {
+            $md .= "## {$g['proyecto']}\n\n";
+            foreach ($g['cats'] as $c) {
+                $md .= "### {$c['categoria']}\n\n";
+                foreach ($c['docs'] as $d) {
+                    $total++;
+                    $fecha = $d->fecha_documento ? " ({$d->fecha_documento})" : '';
+                    $tip = $d->tipologia->nombre ?? '';
+                    $md .= "- **{$d->nombre}**" . ($tip ? " — {$tip}" : '') . $fecha . "\n";
+                    if ($d->descripcion) $md .= "  " . mb_substr($d->descripcion, 0, 300) . "\n";
+                }
+                $md .= "\n";
+            }
+        }
+        if ($total === 0) $md .= "_Nessun documento._\n";
+
+        try {
+            $path = app(\App\Services\ReporteGeneratorService::class)->generarPDF($md, 'Documenti condivisi');
+            return response()->download($path, $fname . '.pdf', ['Content-Type' => 'application/pdf'])->deleteFileAfterSend(true);
+        } catch (\Exception $e) {
+            Log::error('shared report pdf error: ' . $e->getMessage());
+            return response()->json(['message' => 'Errore nella generazione del PDF'], 500);
+        }
+    }
+
     private function docEsPrivado(Documento $doc): bool
     {
         if ($doc->is_private) return true;
