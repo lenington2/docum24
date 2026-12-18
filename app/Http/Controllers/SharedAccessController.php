@@ -5,12 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\SharedAccess;
 use App\Models\Proyecto;
 use App\Models\Documento;
+use App\Models\Categoria;
+use App\Models\Tipologia;
+use App\Services\ClaudeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class SharedAccessController extends Controller
 {
+    protected ClaudeService $claude;
+
+    public function __construct(ClaudeService $claude)
+    {
+        $this->claude = $claude;
+    }
+
     // ============================================
     // CRUD para el owner (usuario autenticado)
     // ============================================
@@ -176,6 +188,7 @@ class SharedAccessController extends Controller
             'owner' => $share->user->name ?? 'Utente',
             'proyectos' => $proyectos,
             'token' => $share->token,
+            'expires_at' => $share->expires_at,
         ]);
     }
 
@@ -192,30 +205,40 @@ class SharedAccessController extends Controller
         $proyecto = Proyecto::with(['categorias.tipologias'])->find($proyectoId);
         if (!$proyecto) return response()->json(['message' => 'Progetto non trovato'], 404);
 
-        // Obtener documentos agrupados por categoría
-        $categorias = $proyecto->categorias->map(function ($cat) {
-            return [
-                'id' => $cat->id,
-                'nombre' => $cat->nombre,
-                'documentos' => Documento::where('categoria_id', $cat->id)
-                    ->get(['id', 'nombre', 'mime_type', 'tipologia_id', 'descripcion', 'fecha_documento', 'created_at'])
-                    ->map(function ($doc) {
-                        return [
-                            'id' => $doc->id,
-                            'nombre' => $doc->nombre,
-                            'mime_type' => $doc->mime_type,
-                            'descripcion' => $doc->descripcion,
-                            'fecha_documento' => $doc->fecha_documento,
-                            'created_at' => $doc->created_at,
-                        ];
-                    }),
-            ];
-        });
+        // I contenuti privati non sono mai esposti via link di condivisione
+        if ($proyecto->is_private) {
+            return response()->json(['message' => 'Progetto non disponibile'], 403);
+        }
+
+        // Obtener documentos agrupados por categoría (escludendo i privati)
+        $categorias = $proyecto->categorias
+            ->filter(fn($cat) => !$cat->is_private)
+            ->values()
+            ->map(function ($cat) {
+                return [
+                    'id' => $cat->id,
+                    'nombre' => $cat->nombre,
+                    'documentos' => Documento::where('categoria_id', $cat->id)
+                        ->where(function ($q) { $q->where('is_private', false)->orWhereNull('is_private'); })
+                        ->get(['id', 'nombre', 'mime_type', 'tipologia_id', 'descripcion', 'fecha_documento', 'created_at'])
+                        ->map(function ($doc) {
+                            return [
+                                'id' => $doc->id,
+                                'nombre' => $doc->nombre,
+                                'mime_type' => $doc->mime_type,
+                                'descripcion' => $doc->descripcion,
+                                'fecha_documento' => $doc->fecha_documento,
+                                'created_at' => $doc->created_at,
+                            ];
+                        }),
+                ];
+            });
 
         return response()->json([
             'proyecto' => ['id' => $proyecto->id, 'nombre' => $proyecto->nombre],
             'categorias' => $categorias,
             'role' => $share->role,
+            'expires_at' => $share->expires_at,
         ]);
     }
 
@@ -227,18 +250,131 @@ class SharedAccessController extends Controller
         }
 
         $doc = Documento::find($documentoId);
-        if (!$doc || !$share->hasAccessTo($doc->proyecto_id)) {
+        if (!$doc || !$share->hasAccessTo($doc->proyecto_id) || $this->docEsPrivado($doc)) {
             return response()->json(['message' => 'Documento non autorizzato'], 403);
         }
 
-        $path = storage_path('app/' . $doc->archivo);
-        if (!file_exists($path)) {
+        if (!Storage::disk('local')->exists($doc->archivo)) {
             return response()->json(['message' => 'File non trovato'], 404);
         }
 
-        return response()->download($path, $doc->nombre, [
+        return Storage::disk('local')->download($doc->archivo, $doc->nombre, [
             'Content-Type' => $doc->mime_type,
         ]);
+    }
+
+    // Anteprima inline (immagini, PDF, ecc.) per l'invitato
+    public function sharedPreview(Request $request, string $token, int $documentoId)
+    {
+        $share = SharedAccess::where('token', $token)->first();
+        if (!$share || !$share->isValid()) {
+            return response()->json(['message' => 'Accesso non autorizzato'], 403);
+        }
+
+        $doc = Documento::find($documentoId);
+        if (!$doc || !$share->hasAccessTo($doc->proyecto_id) || $this->docEsPrivado($doc)) {
+            return response()->json(['message' => 'Documento non autorizzato'], 403);
+        }
+
+        if (!Storage::disk('local')->exists($doc->archivo)) {
+            return response()->json(['message' => 'File non trovato'], 404);
+        }
+
+        return Storage::disk('local')->response($doc->archivo, $doc->nombre, [
+            'Content-Type' => $doc->mime_type,
+            'Content-Disposition' => 'inline; filename="' . $doc->nombre . '"',
+        ]);
+    }
+
+    // Upload dall'invitato (solo ruolo edit)
+    public function sharedUpload(Request $request, string $token)
+    {
+        $share = SharedAccess::where('token', $token)->first();
+        if (!$share || !$share->isValid()) {
+            return response()->json(['message' => 'Accesso non autorizzato'], 403);
+        }
+        if ($share->role !== 'edit') {
+            return response()->json(['message' => 'Permesso di sola lettura'], 403);
+        }
+
+        $request->validate([
+            'archivos'    => 'required|array|max:10',
+            'archivos.*'  => 'file|max:51200',
+            'proyecto_id' => 'required|integer',
+        ]);
+
+        $proyectoId = (int) $request->proyecto_id;
+        if (!$share->hasAccessTo($proyectoId)) {
+            return response()->json(['message' => 'Progetto non autorizzato'], 403);
+        }
+        $proyecto = Proyecto::find($proyectoId);
+        if (!$proyecto || $proyecto->is_private) {
+            return response()->json(['message' => 'Progetto non disponibile'], 403);
+        }
+
+        $resultados = [];
+        foreach ($request->file('archivos') as $file) {
+            try {
+                $nombre = $file->getClientOriginalName();
+                $hash   = @hash_file('sha256', $file->getRealPath()) ?: null;
+                if ($hash) {
+                    $dup = Documento::where('proyecto_id', $proyectoId)->where('hash', $hash)->first();
+                    if ($dup) {
+                        $resultados[] = ['success' => false, 'duplicate' => true, 'nombre' => $nombre, 'existing' => $dup->nombre];
+                        continue;
+                    }
+                }
+
+                $path     = $file->store("proyectos/{$proyectoId}", 'local');
+                $mimeType = $file->getMimeType();
+                $analisis = $this->claude->analizarDocumento($path, $mimeType);
+
+                $categoria = Categoria::firstOrCreate(['proyecto_id' => $proyectoId, 'nombre' => $analisis['categoria']]);
+                $tipologia = Tipologia::firstOrCreate(['categoria_id' => $categoria->id, 'nombre' => $analisis['tipologia']]);
+
+                $doc = Documento::create([
+                    'proyecto_id'     => $proyectoId,
+                    'categoria_id'    => $categoria->id,
+                    'tipologia_id'    => $tipologia->id,
+                    'user_id'         => $share->user_id,
+                    'nombre'          => $nombre,
+                    'archivo'         => $path,
+                    'mime_type'       => $mimeType,
+                    'descripcion'     => $analisis['descrizione'],
+                    'fecha_documento' => $analisis['data_documento'],
+                    'fecha_scadenza'  => $analisis['data_scadenza'],
+                    'categoria_ia'    => $analisis['categoria'],
+                    'tipologia_ia'    => $analisis['tipologia'],
+                    'hash'            => $hash,
+                    'estado'          => ($analisis['success'] || !empty($analisis['oversized'])) ? 'completado' : 'error',
+                ]);
+
+                try {
+                    $ext = new \App\Services\TextExtractorService();
+                    $txt = $ext->extract($path, $mimeType);
+                    if ($txt) $doc->update(['contenido_texto' => $txt]);
+                } catch (\Exception $e) { /* ignore */ }
+
+                try { \App\Models\Actividad::registrar($share->user_id, 'documento_caricato', "Caricato (condiviso): {$doc->nombre}", $proyectoId); } catch (\Exception $e) { /* ignore */ }
+
+                $resultados[] = ['success' => true, 'nombre' => $nombre, 'oversized' => !empty($analisis['oversized'])];
+            } catch (\Exception $e) {
+                Log::error('shared upload error', ['error' => $e->getMessage()]);
+                $resultados[] = ['success' => false, 'nombre' => $file->getClientOriginalName()];
+            }
+        }
+
+        return response()->json(['success' => true, 'resultados' => $resultados]);
+    }
+
+    private function docEsPrivado(Documento $doc): bool
+    {
+        if ($doc->is_private) return true;
+        $cat = $doc->categoria_id ? Categoria::find($doc->categoria_id) : null;
+        if ($cat && $cat->is_private) return true;
+        $proy = $doc->proyecto_id ? Proyecto::find($doc->proyecto_id) : null;
+        if ($proy && $proy->is_private) return true;
+        return false;
     }
 
     // ============================================

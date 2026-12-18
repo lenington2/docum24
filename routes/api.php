@@ -44,6 +44,8 @@ Route::post("/contact", [\App\Http\Controllers\ContactFormController::class, "se
 Route::get('/shared/{token}', [\App\Http\Controllers\SharedAccessController::class, 'accessByToken']);
 Route::get('/shared/{token}/proyecto/{proyecto}', [\App\Http\Controllers\SharedAccessController::class, 'sharedDataroom']);
 Route::get('/shared/{token}/download/{documento}', [\App\Http\Controllers\SharedAccessController::class, 'sharedDownload']);
+Route::get('/shared/{token}/preview/{documento}', [\App\Http\Controllers\SharedAccessController::class, 'sharedPreview']);
+Route::post('/shared/{token}/upload', [\App\Http\Controllers\SharedAccessController::class, 'sharedUpload']);
 
 Route::middleware('auth:sanctum')->group(function () {
 
