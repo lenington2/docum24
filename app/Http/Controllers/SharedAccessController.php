@@ -402,6 +402,45 @@ class SharedAccessController extends Controller
         return response()->json(['success' => true]);
     }
 
+    // Chatbot AI limitato ai documenti del progetto condiviso
+    public function sharedChat(Request $request, string $token)
+    {
+        $share = SharedAccess::where('token', $token)->first();
+        if (!$share || !$share->isValid()) {
+            return response()->json(['message' => 'Accesso non autorizzato'], 403);
+        }
+
+        $data = $request->validate([
+            'message'     => 'required|string|max:2000',
+            'ids'         => 'required|array|min:1|max:20',
+            'ids.*'       => 'integer',
+            'historial'   => 'nullable|array',
+            'lang'        => 'nullable|string|in:it,en,es',
+        ]);
+
+        // Solo documenti dentro i progetti condivisi, del proprietario e non privati
+        $docs = Documento::whereIn('id', $data['ids'])
+            ->where('user_id', $share->user_id)
+            ->get();
+
+        $allowed = $docs
+            ->filter(fn($d) => $share->hasAccessTo($d->proyecto_id) && !$this->docEsPrivado($d))
+            ->pluck('id')->map(fn($x) => (int) $x)->values()->all();
+
+        if (empty($allowed)) {
+            return response()->json(['message' => 'Nessun documento valido'], 422);
+        }
+
+        $service = app(\App\Services\ChatDocumentService::class);
+        $result  = $service->chat($allowed, $data['message'], $data['historial'] ?? [], $share->user_id, $data['lang'] ?? null);
+
+        return response()->json([
+            'success'  => true,
+            'response' => $result['response'],
+            'meta'     => $result['meta'] ?? null,
+        ]);
+    }
+
     private function docEsPrivado(Documento $doc): bool
     {
         if ($doc->is_private) return true;

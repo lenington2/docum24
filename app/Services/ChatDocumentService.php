@@ -20,9 +20,12 @@ class ChatDocumentService
      *
      * @return array ['response' => string, 'meta' => array]
      */
-    public function chat(array $ids, string $pregunta, array $historial = []): array
+    public function chat(array $ids, string $pregunta, array $historial = [], ?int $ownerId = null, ?string $langOverride = null): array
     {
-        $user = Auth::user();
+        $user = $ownerId ? \App\Models\User::find($ownerId) : Auth::user();
+        if (!$user) {
+            return ['response' => 'Utente non trovato.', 'meta' => ['processed' => [], 'failed' => [], 'warnings' => []]];
+        }
 
         // Cargar TODOS los documentos solicitados (sin filtrar por contenido_texto)
         $documentos = Documento::whereIn('id', $ids)
@@ -106,7 +109,7 @@ REGOLE CRITICHE:
 - Cita sempre il nome del documento: 'Nel documento X...'
 - Rispondi in italiano con tono professionale
 
-{$indice}{$avisoFailed}" . \App\Support\LangInstruction::for($user);
+{$indice}{$avisoFailed}" . \App\Support\LangInstruction::for($langOverride ?: $user);
 
         // Construir mensajes
         $messages = [];

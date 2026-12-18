@@ -47,6 +47,7 @@ Route::get('/shared/{token}/download/{documento}', [\App\Http\Controllers\Shared
 Route::get('/shared/{token}/preview/{documento}', [\App\Http\Controllers\SharedAccessController::class, 'sharedPreview']);
 Route::post('/shared/{token}/upload', [\App\Http\Controllers\SharedAccessController::class, 'sharedUpload']);
 Route::post('/shared/{token}/request-extension', [\App\Http\Controllers\SharedAccessController::class, 'requestExtension'])->middleware('throttle:3,60');
+Route::post('/shared/{token}/chat', [\App\Http\Controllers\SharedAccessController::class, 'sharedChat'])->middleware('throttle:30,1');
 
 Route::middleware('auth:sanctum')->group(function () {
 
