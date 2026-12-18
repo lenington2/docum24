@@ -367,6 +367,41 @@ class SharedAccessController extends Controller
         return response()->json(['success' => true, 'resultados' => $resultados]);
     }
 
+    // L'invitato chiede al proprietario di estendere la scadenza
+    public function requestExtension(Request $request, string $token)
+    {
+        $share = SharedAccess::where('token', $token)->first();
+        if (!$share) {
+            return response()->json(['message' => 'Link non valido'], 404);
+        }
+
+        $owner = $share->user;
+        if (!$owner || !$owner->email) {
+            return response()->json(['message' => 'Proprietario non disponibile'], 422);
+        }
+
+        $scadenza = $share->expires_at ? $share->expires_at->format('d/m/Y') : '—';
+        $html = "<div style='font-family:Poppins,Arial,sans-serif;max-width:480px;margin:0 auto'>"
+            . "<div style='background:linear-gradient(135deg,#F53003,#ff6a3d);padding:20px 24px;color:#fff;border-radius:12px 12px 0 0'><strong>Docum24</strong></div>"
+            . "<div style='border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:24px;color:#1b1b18'>"
+            . "<h2 style='margin:0 0 10px;font-size:17px'>Richiesta di più tempo</h2>"
+            . "<p style='font-size:14px;color:#555;line-height:1.6;margin:0'><strong>{$share->name}</strong> ({$share->email}) chiede di estendere l'accesso ai documenti che hai condiviso.</p>"
+            . "<p style='font-size:13px;color:#777;margin:14px 0 0'>Scadenza attuale: <strong>{$scadenza}</strong></p>"
+            . "<p style='font-size:12px;color:#999;margin:18px 0 0'>Puoi aggiornare la scadenza dalla sezione Condivisione in Docum24.</p>"
+            . "</div></div>";
+
+        try {
+            Mail::html($html, function ($m) use ($owner, $share) {
+                $m->to($owner->email)->subject("{$share->name} chiede più tempo — Docum24");
+            });
+        } catch (\Exception $e) {
+            Log::error('extension request mail failed: ' . $e->getMessage());
+            return response()->json(['message' => 'Invio non riuscito'], 500);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
     private function docEsPrivado(Documento $doc): bool
     {
         if ($doc->is_private) return true;
