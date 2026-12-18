@@ -606,6 +606,43 @@ class SharedAccessController extends Controller
         }
     }
 
+    // File caricati di recente (per il badge di notifica dell'invitato)
+    public function sharedUpdates(Request $request, string $token)
+    {
+        $share = SharedAccess::where('token', $token)->first();
+        if (!$share || !$share->isValid()) {
+            return response()->json(['message' => 'Accesso non autorizzato'], 403);
+        }
+
+        $since = null;
+        if ($request->filled('since')) {
+            try { $since = \Carbon\Carbon::parse($request->query('since')); } catch (\Exception $e) { $since = null; }
+        }
+
+        $nonPrivate = function ($q) { $q->where('is_private', false)->orWhereNull('is_private'); };
+
+        // Categorie non private dei progetti condivisi non privati
+        $catIds = [];
+        foreach ($share->proyecto_ids ?? [] as $pid) {
+            $proy = Proyecto::find($pid);
+            if (!$proy || $proy->is_private) continue;
+            $catIds = array_merge($catIds, Categoria::where('proyecto_id', $pid)->where($nonPrivate)->pluck('id')->all());
+        }
+
+        $q = Documento::whereIn('categoria_id', $catIds)->where($nonPrivate);
+        if ($since) $q->where('created_at', '>', $since);
+
+        $items = $q->orderByDesc('created_at')->limit(50)->get()
+            ->map(fn($d) => [
+                'id'         => $d->id,
+                'nombre'     => $d->nombre,
+                'mime_type'  => $d->mime_type,
+                'created_at' => $d->created_at,
+            ]);
+
+        return response()->json(['count' => $items->count(), 'items' => $items]);
+    }
+
     private function docEsPrivado(Documento $doc): bool
     {
         if ($doc->is_private) return true;
